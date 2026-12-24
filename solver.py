@@ -183,7 +183,7 @@ def build_baseline_mask(required_hours: int, horizon: int) -> list[int]:
     return [1 if hour < required_hours else 0 for hour in range(horizon)]
 
 
-def _solve_greedy(costs: Sequence[float], required_hours: int, deadline: int) -> list[int]:
+def solve_greedy(costs: Sequence[float], required_hours: int, deadline: int) -> list[int]:
     """Pick the cheapest eligible hours. Ties resolve to the earliest hour."""
     eligible = sorted(range(deadline), key=lambda hour: (costs[hour], hour))
     chosen = set(eligible[:required_hours])
@@ -249,7 +249,7 @@ def optimize_schedule(
         solver_status = "optimal"
     except Exception as exc:
         logger.warning("MILP solve failed (%s). Using the exact greedy solver.", exc)
-        mask = _solve_greedy(costs, required_hours, deadline)
+        mask = solve_greedy(costs, required_hours, deadline)
         solver_status = "optimal_greedy_fallback"
 
     baseline_mask = build_baseline_mask(required_hours, horizon)
