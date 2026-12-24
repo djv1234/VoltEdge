@@ -5,7 +5,7 @@
 
 ``download`` saves hourly prices, one CSV per month, and skips months that are
 already complete. ``run`` replays one job submission for every hour in the
-window and writes ``summary.json``, ``results.md``, and ``monthly_savings.png``.
+window and writes ``summary.json``, ``results.md``, and ``monthly_cost.png``.
 
 Four policies are compared on the same job:
 
@@ -248,6 +248,19 @@ def _group(replayed: Replay, key: Callable[[datetime], str]) -> dict[str, dict[s
     return result
 
 
+def is_workday_hour(moment: datetime) -> bool:
+    """Monday to Friday, 09:00 to 16:59 local time. Public holidays are not excluded."""
+    return moment.weekday() < 5 and 9 <= moment.hour < 17
+
+
+def _monthly_costs(replayed: Replay) -> dict[str, dict[str, float]]:
+    labels = np.array([f"{moment:%Y-%m}" for moment in replayed.local_times])
+    return {
+        month: {p: round(float(replayed.costs[p][labels == month].mean()), 2) for p in POLICIES}
+        for month in sorted(set(labels.tolist()))
+    }
+
+
 def summarize(replayed: Replay) -> dict:
     """Aggregate one job length into the numbers reported in the docs."""
     base = replayed.costs["run_now"]
@@ -276,6 +289,8 @@ def summarize(replayed: Replay) -> dict:
         "break_even_usd_per_mw_per_pause": round(extra / total_pauses, 2) if total_pauses else None,
         "by_year": _group(replayed, market_year),
         "by_month": _group(replayed, lambda moment: f"{moment:%Y-%m}"),
+        "monthly_mean_cost_usd_per_mw": _monthly_costs(replayed),
+        "workday": _group(replayed, lambda moment: "workday" if is_workday_hour(moment) else "other")["workday"],
         "by_submission_hour": _group(replayed, lambda moment: f"{moment.hour:02d}"),
     }
 
@@ -308,6 +323,20 @@ def render_markdown(report: dict) -> str:
             f"| {item['job_hours']} h | {item['jobs']:,} | {_pct(saved['one_block'])} | {_pct(saved['voltedge'])} "
             f"| {_pct(saved['perfect_foresight'])} | {_pct(item['jobs_costlier_than_run_now_pct']['voltedge'])} of jobs |"
         )
+    lines += [
+        "",
+        "## Savings depend on when the job is submitted",
+        "",
+        "The table above weights every hour of the day equally. This one shows VoltEdge for jobs "
+        "submitted Monday to Friday from 09:00 to 16:59 Pacific, and for selected hours on any day.",
+        "",
+        "| Job length | Workday | 06:00 | 09:00 | 12:00 | 18:00 | 00:00 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for item in report["results"]:
+        by_hour = item["by_submission_hour"]
+        cells = " | ".join(_pct(by_hour[hour]["voltedge"]) for hour in ("06", "09", "12", "18", "00"))
+        lines.append(f"| {item['job_hours']} h | {_pct(item['workday']['voltedge'])} | {cells} |")
     lines += [
         "",
         "## Cost and pauses",
@@ -350,27 +379,28 @@ def render_markdown(report: dict) -> str:
 
 
 def draw_monthly_chart(result: dict, path: Path) -> None:
-    """Plot monthly savings for the two policies that a real scheduler could follow."""
+    """Plot the average job cost per month. Percentages exceed 100 when prices go negative."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    months = list(result["by_month"])
+    monthly = result["monthly_mean_cost_usd_per_mw"]
+    months = list(monthly)
     figure, axis = plt.subplots(figsize=(10, 4.6), dpi=160, facecolor="#ffffff")
     axis.set_facecolor("#ffffff")
     for policy, label, color, dash in (
-        ("voltedge", "VoltEdge (free pausing)", "#257de0", "-"),
-        ("one_block", "One unbroken block", "#f47230", "--"),
+        ("run_now", "Start immediately", "#f47230", "--"),
+        ("voltedge", "VoltEdge", "#257de0", "-"),
     ):
-        values = [result["by_month"][month][policy] for month in months]
-        axis.plot(range(len(months)), [math.nan if v is None else v for v in values], dash, color=color, lw=2, label=label)
+        values = [monthly[month][policy] for month in months]
+        axis.plot(range(len(months)), values, dash, color=color, lw=2, label=label)
     ticks = range(0, len(months), 3)
     axis.set_xticks(list(ticks), [datetime.strptime(months[i], "%Y-%m").strftime("%b\n%Y") for i in ticks])
     axis.axhline(0, color="#8a8984", lw=1)
-    axis.set_ylabel("Savings vs. starting now (%)", color="#666666")
+    axis.set_ylabel("Average cost per job (USD per MW)", color="#666666")
     axis.set_title(
-        f"Monthly electricity cost savings, {result['job_hours']}-hour job, CAISO day-ahead prices",
+        f"Wholesale electricity cost of a {result['job_hours']}-hour job, CAISO day-ahead prices",
         loc="left", color="#191919", fontsize=12, pad=34,
     )
     axis.grid(axis="y", color="#efefef", lw=0.8)
@@ -426,7 +456,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     markdown = render_markdown(report)
     (args.output_dir / "results.md").write_text(markdown, encoding="utf-8")
     chart_job = next((item for item in report["results"] if item["job_hours"] == 6), report["results"][0])
-    draw_monthly_chart(chart_job, args.output_dir / "monthly_savings.png")
+    draw_monthly_chart(chart_job, args.output_dir / "monthly_cost.png")
     print(markdown)
 
 

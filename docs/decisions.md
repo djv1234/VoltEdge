@@ -81,6 +81,7 @@ said. "Technical rationale" is supporting context added during implementation.
 | Prices known from 13:00 Pacific | [CAISO's stated publication time](https://www.caiso.com/market-operations/products-services) | The results include a 16:00 stress test, because CAISO met the target on [22 of 31 days in October 2026](https://www.caiso.com/documents/extended-day-ahead-market-performance-october-report.pdf) |
 | One submission at every hour | Avoids picking favorable start times | Weighting by real submission times, if data becomes available |
 | Savings on the total bill | Per-job percentages break down when prices are near zero | None |
+| Report workday submissions separately | Equal weighting includes night submissions, which save more than daytime ones | One headline number, which would mislead |
 | "One block" comparison | Shows what remains if a job cannot pause | None |
 | Job lengths of 4, 6, 8, and 12 hours | Covers short jobs up to half of the window | `--job-hours` |
 | Do not commit the price files | [CAISO's terms](https://www.caiso.com/privacy-terms-of-use) claim ownership of its data and limit republication | `python backtest.py download` recreates them |

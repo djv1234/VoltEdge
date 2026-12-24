@@ -97,6 +97,13 @@ def test_savings_use_the_total_bill():
     assert backtest.savings_pct(np.array([-5.0, 1.0]), np.array([-6.0, 0.0])) is None
 
 
+def test_workday_hours():
+    zone = backtest.MARKET_ZONE
+    assert backtest.is_workday_hour(datetime(2025, 6, 6, 9, tzinfo=zone))  # Friday
+    assert not backtest.is_workday_hour(datetime(2025, 6, 6, 17, tzinfo=zone))
+    assert not backtest.is_workday_hour(datetime(2025, 6, 7, 10, tzinfo=zone))  # Saturday
+
+
 def test_download_resumes_and_rejects_gaps(tmp_path):
     times, prices = _history(date(2025, 3, 1), date(2025, 5, 1))
     history = dict(zip(times, prices.tolist()))
@@ -132,4 +139,4 @@ def test_run_writes_the_report(tmp_path):
     )
     assert "2024-12 to 2025-11" in (tmp_path / "out" / "results.md").read_text(encoding="utf-8")
     assert (tmp_path / "out" / "summary.json").exists()
-    assert (tmp_path / "out" / "monthly_savings.png").stat().st_size > 0
+    assert (tmp_path / "out" / "monthly_cost.png").stat().st_size > 0

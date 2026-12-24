@@ -63,6 +63,25 @@ cost scales linearly with power.
 The replay uses the greedy solver for speed. A test checks that it reaches the same
 cost as the mixed-integer solver.
 
+## What the results show
+
+1. **Submission time matters most.** Jobs submitted late in the day save the most,
+   because they can wait for the next midday solar hours. A 6-hour job submitted at
+   09:00 saves 4.3%, because it is already at the start of the cheap period.
+2. **Timing beats pausing.** For a 6-hour job, one unbroken block captures 66.4 of the
+   69.2 points. The benefit of pausing grows with longer jobs.
+3. **Unknown prices cost little.** VoltEdge lands within about 1 point of perfect
+   foresight, because the daily price shape repeats.
+4. **Restart costs could erase the benefit of pausing.** For a 6-hour job, free pausing
+   stops paying at $10.58 per MW per pause. As a rough comparison, 31 minutes at full
+   power and the mean price of $31.86 per MWh costs about $16.50 per MW. Restarts in
+   cheap hours would cost less.
+5. **Savings are shrinking.** They fell in each of the three years.
+
+Some monthly percentages in `summary.json` exceed 100%. In those months VoltEdge's
+average cost was negative, meaning the wholesale price paid the job to run. The chart
+uses dollars for that reason.
+
 ## Limits
 
 1. Prices are wholesale. A data center on a retail tariff also pays delivery and

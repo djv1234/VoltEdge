@@ -13,6 +13,31 @@ the deadline.
 *The dashboard running on the built-in simulation. The savings shown come from
 synthetic prices, not market data.*
 
+## Results on real prices
+
+Three years of CAISO day-ahead prices (December 2023 through November 2026), one
+6-hour job submitted at every hour, using only prices already published at that time:
+
+| Jobs submitted | Wholesale energy cost saved vs. starting immediately |
+|---|---|
+| At any hour, day or night | 69.2% |
+| Weekdays, 09:00 to 16:59 | 57.5% |
+| At 09:00 | 4.3% |
+
+![Monthly cost of a 6-hour job, started immediately or scheduled by VoltEdge](docs/backtest/monthly_cost.png)
+
+What the numbers mean:
+
+* Most of the gain comes from moving work into cheap midday solar hours. One unbroken,
+  well-timed block already saves 66.4%. Pausing adds about 3 points.
+* On average, that extra gain disappears once a pause costs more than $10.58 per MW.
+* Savings fell every year: 80.5%, then 69.3%, then 56.3%.
+* The average saving is $132 per job for each MW of load. These are wholesale energy
+  prices. Retail tariffs, demand charges, and idle GPUs are not included.
+
+See the [full results](docs/backtest/results.md), the [method and its
+limits](docs/backtest.md), and the [decision log](docs/decisions.md).
+
 ## How it works
 
 ```mermaid
@@ -33,10 +58,11 @@ flowchart LR
 | `grid_client.py` | Grid data client and the built-in diurnal simulation engine |
 | `live_provider.py` | Live CAISO prices and EIA-based carbon intensity |
 | `solver.py` | PuLP (CBC) binary program, with an exact greedy fallback |
+| `backtest.py` | Backtest on historical CAISO day-ahead prices |
 | `main.py` | FastAPI backend |
 | `app.py` | Streamlit dashboard |
 | `supabase_schema.sql` | Tables for Supabase |
-| `tests/test_voltedge.py` | Test suite |
+| `tests/` | Test suite |
 
 ## Quick start
 
@@ -196,13 +222,15 @@ To add another live feed, implement the `GridDataProvider` protocol in
 * With one job and no pause cost, choosing the cheapest hours by sorting gives
   the same optimum as the solver. The mixed-integer model is the base for the
   constraints in the roadmap.
-* Savings have not been backtested on historical market prices yet.
+* The built-in simulation puts the cheapest hours overnight. In the real CAISO data the
+  cheapest hours are around midday, so simulated CAISO schedules are not realistic.
 
 ## Roadmap
 
-1. Backtest on historical CAISO day-ahead prices.
-2. Pause and restart costs, and minimum run lengths.
-3. Several concurrent jobs under a shared power limit.
+1. Pause and restart costs, and minimum run lengths. See the
+   [evidence on restart costs](docs/restart-costs.md).
+2. Several concurrent jobs with deadlines and priorities under a shared power limit.
+3. A repeat of the backtest with those constraints, and a public demo.
 
 ## Tests
 
