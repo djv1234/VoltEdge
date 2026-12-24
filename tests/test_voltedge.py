@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -281,3 +282,18 @@ def test_api_rejects_bad_requests(api_client):
         == 404
     )
     assert api_client.get("/grid/metrics", params={"region": "ATLANTIS"}).status_code == 404
+
+
+def test_dashboard_reads_api_url_from_dotenv(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    # Set, then delete, so monkeypatch also removes the value that load_dotenv adds.
+    monkeypatch.setenv("VOLTEDGE_API_URL", "placeholder")
+    monkeypatch.delenv("VOLTEDGE_API_URL")
+    shutil.copy(Path(__file__).resolve().parents[1] / "app.py", tmp_path / "app.py")
+    # Port 9 has no listener, so the dashboard reports the URL it tried.
+    (tmp_path / ".env").write_text("VOLTEDGE_API_URL=http://127.0.0.1:9\n", encoding="utf-8")
+
+    dashboard = AppTest.from_file(str(tmp_path / "app.py"), default_timeout=30).run()
+    assert not dashboard.exception
+    assert "http://127.0.0.1:9" in dashboard.error[0].value
