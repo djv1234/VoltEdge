@@ -2,7 +2,7 @@
 
 Run locally with:
 
-    streamlit run app.py
+    python -m streamlit run app.py
 """
 
 from __future__ import annotations
@@ -15,6 +15,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
 
 API_URL = os.getenv("VOLTEDGE_API_URL", "http://localhost:8000").rstrip("/")
 REQUEST_TIMEOUT_SECONDS = 90
@@ -57,7 +60,7 @@ def _request(method: str, path: str, **kwargs: Any) -> Any:
     except requests.ConnectionError as exc:
         raise BackendError(
             f"Cannot reach the VoltEdge API at {API_URL}. "
-            "Start it with: uvicorn main:app --port 8000"
+            "Start it with: python -m uvicorn main:app --port 8000"
         ) from exc
     except requests.Timeout as exc:
         raise BackendError(f"The VoltEdge API at {API_URL} timed out.") from exc

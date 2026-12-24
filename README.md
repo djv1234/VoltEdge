@@ -1,9 +1,29 @@
 # VoltEdge
 
-Intelligent Workload Scheduler and Grid Arbitrage Engine. VoltEdge reads a
-24-hour forecast of electricity prices (LMP) and carbon intensity for a grid
-region, then uses mixed-integer programming to pick the cheapest hours in which
-to run an AI training job.
+[![Tests](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+VoltEdge decides when to run a power-hungry AI training job. It reads a 24-hour
+forecast of electricity prices (LMP) and carbon intensity for a grid region,
+then uses mixed-integer programming to pick the cheapest hours that still meet
+the deadline.
+
+![VoltEdge dashboard with the optimized schedule over price and carbon curves](docs/dashboard.png)
+
+*The dashboard running on the built-in simulation. The savings shown come from
+synthetic prices, not market data.*
+
+## How it works
+
+```mermaid
+flowchart LR
+    SIM[Built-in simulation] --> GRID[Grid client]
+    LIVE[CAISO prices and EIA fuel mix] --> GRID
+    GRID --> API[FastAPI backend]
+    API <--> SOLVER[PuLP and CBC solver]
+    API <--> DB[(SQLite or Supabase)]
+    UI[Streamlit dashboard] <--> API
+```
 
 ## Modules
 
@@ -20,32 +40,72 @@ to run an AI training job.
 
 ## Quick start
 
+VoltEdge needs Python 3.11, 3.12, or 3.13. No accounts or API keys are required.
+The commands call the virtual environment's Python directly, so there is no
+activation step to forget in the second terminal.
+
 ```bash
+git clone https://github.com/djv1234/VoltEdge.git
+```
+
+```bash
+cd VoltEdge
+```
+
+### Windows
+
+```powershell
 python -m venv .venv
 ```
 
+```powershell
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Start the API:
+
+```powershell
+.venv\Scripts\python -m uvicorn main:app --port 8000
+```
+
+Start the dashboard in a second terminal, from the same folder:
+
+```powershell
+.venv\Scripts\python -m streamlit run app.py
+```
+
+### macOS and Linux
+
 ```bash
-source .venv/bin/activate
+python3 -m venv .venv
 ```
 
 ```bash
-pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-Start the API in one terminal:
+Start the API:
 
 ```bash
-uvicorn main:app --port 8000
+.venv/bin/python -m uvicorn main:app --port 8000
 ```
 
-Start the dashboard in a second terminal:
+Start the dashboard in a second terminal, from the same folder:
 
 ```bash
-streamlit run app.py
+.venv/bin/python -m streamlit run app.py
 ```
+
+### Open the dashboard
 
 Open http://localhost:8501. With no configuration, the app uses simulated grid
 data and stores records in `voltedge_local.db` (SQLite).
+
+If you see `ModuleNotFoundError`, the command ran with a different Python than
+the one in `.venv`. Use the full commands above.
+
+To change settings, copy `.env.example` to `.env`, edit it, and restart both
+processes.
 
 ## API
 
@@ -128,8 +188,38 @@ Set `VOLTEDGE_GRID_SOURCE=simulation` to force the simulation. Set
 To add another live feed, implement the `GridDataProvider` protocol in
 `grid_client.py`.
 
+## Current limits
+
+* The model schedules one job at a time over at most 24 hours.
+* Pausing and resuming is free. Real training jobs pay for checkpoints and
+  restarts, so the reported savings are an upper bound for jobs that pause.
+* With one job and no pause cost, choosing the cheapest hours by sorting gives
+  the same optimum as the solver. The mixed-integer model is the base for the
+  constraints in the roadmap.
+* Savings have not been backtested on historical market prices yet.
+
+## Roadmap
+
+1. Backtest on historical CAISO day-ahead prices.
+2. Pause and restart costs, and minimum run lengths.
+3. Several concurrent jobs under a shared power limit.
+
 ## Tests
 
-```bash
-python -m pytest -q
+Windows:
+
+```powershell
+.venv\Scripts\python -m pytest -q
 ```
+
+macOS and Linux:
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+GitHub Actions runs the suite on Linux and Windows for every push.
+
+## License
+
+[MIT](LICENSE)
