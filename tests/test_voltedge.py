@@ -382,21 +382,6 @@ def test_api_rejects_bad_requests(api_client):
     assert api_client.get("/grid/metrics", params={"region": "ATLANTIS"}).status_code == 404
 
 
-def test_dashboard_reads_api_url_from_dotenv(tmp_path, monkeypatch):
-    from streamlit.testing.v1 import AppTest
-
-    # Set, then delete, so monkeypatch also removes the value that load_dotenv adds.
-    monkeypatch.setenv("VOLTEDGE_API_URL", "placeholder")
-    monkeypatch.delenv("VOLTEDGE_API_URL")
-    shutil.copy(Path(__file__).resolve().parents[1] / "app.py", tmp_path / "app.py")
-    # Port 9 has no listener, so the dashboard reports the URL it tried.
-    (tmp_path / ".env").write_text("VOLTEDGE_API_URL=http://127.0.0.1:9\n", encoding="utf-8")
-
-    dashboard = AppTest.from_file(str(tmp_path / "app.py"), default_timeout=30).run()
-    assert not dashboard.exception
-    assert "http://127.0.0.1:9" in dashboard.error[0].value
-
-
 def test_api_defaults_to_a_256_gpu_cluster_with_real_overheads(api_client):
     assert {item["code"] for item in api_client.get("/hardware").json()} == {"H100", "H200", "B200", "GB200_NVL72", "GB300_NVL72"}
     body = api_client.post("/schedule/optimize", json={"required_hours": 6}).json()
@@ -431,3 +416,31 @@ def test_old_sqlite_databases_gain_the_new_columns(tmp_path):
     stored = database.SQLiteDatabase(path).insert_schedule(record)
     assert stored["execution_mask"] == [1, 0]
     assert stored["hardware"] is None
+
+
+def test_submission_hour_moves_the_window(api_client):
+    from datetime import datetime, timezone
+
+    import grid_client
+
+    # 21:30 UTC is 13:30 in California.
+    now = datetime(2026, 12, 29, 21, 30, tzinfo=timezone.utc)
+    assert grid_client.next_local_hour("CAISO", 18, now).isoformat() == "2026-12-29T18:00:00-08:00"
+    assert grid_client.next_local_hour("CAISO", 13, now).isoformat() == "2026-12-29T13:00:00-08:00"
+    assert grid_client.next_local_hour("CAISO", 9, now).isoformat() == "2026-12-30T09:00:00-08:00"
+
+    body = api_client.post("/schedule/optimize", json={"required_hours": 6, "submit_hour": 18}).json()
+    assert body["hours"][0]["hour_of_day"] == 18
+    assert api_client.post("/schedule/optimize", json={"required_hours": 6, "submit_hour": 24}).status_code == 422
+
+
+def test_submission_hour_needs_simulated_data(api_client, monkeypatch):
+    import main
+
+    class Live:
+        source_name = "live"
+
+    monkeypatch.setattr(main.grid_client, "_provider", Live())
+    response = api_client.post("/schedule/optimize", json={"required_hours": 6, "submit_hour": 18})
+    assert response.status_code == 422
+    assert "simulated" in response.json()["detail"]

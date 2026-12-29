@@ -122,6 +122,14 @@ said. "Technical rationale" is technical context added during implementation.
 * Reason given: none recorded.
 * Technical rationale: capping matters most when several jobs share a power limit.
 
+### 17. Publish a demo that shows every feature
+
+* Decision: build a public demo of the whole project.
+* Reason given: showcase all features in a user-friendly way and make the open-source project
+  impressive.
+* Technical rationale: the dashboard starts the API itself, so free hosts that run one process
+  can serve it. Scenario buttons show each feature without any setup.
+
 ## Implementation choices, open to review
 
 | Choice | Why | Alternative |
@@ -142,6 +150,7 @@ said. "Technical rationale" is technical context added during implementation.
 | No run hours beyond what a job needs | Negative prices would otherwise pay for useless work | None |
 | One cluster batch every 79 hours | Covers every hour of the week evenly in minutes instead of many hours | Every hour |
 | Offer only 500 W and 400 W caps | At 300 W, training slows by more than node power falls | Every measured cap |
+| Submission time setting for simulated data | Savings depend on the hour, so visitors should not see only their own | Always starting now |
 | "One block" comparison | Shows what remains if a job cannot pause | None |
 | Job lengths of 4, 6, 8, and 12 hours | Covers short jobs up to half of the window | `--job-hours` |
 | Fit the CAISO simulation to averages by hour | Gives a realistic daily shape without republishing market data. A test checks the fit | Replaying real days, which would need the price files |

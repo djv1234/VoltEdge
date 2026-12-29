@@ -3,16 +3,19 @@
 [![Tests](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-VoltEdge decides when to run a power-hungry AI training job. It reads a 24-hour
-forecast of electricity prices (LMP) and carbon intensity for a grid region,
-then uses mixed-integer programming to pick the cheapest hours that still meet
-the deadline.
+**Train AI models when electricity is cheap.**
 
-![VoltEdge dashboard with the optimized schedule over price and carbon curves](docs/dashboard.png)
+Electricity prices change every hour. VoltEdge finds the cheapest hours for AI training jobs
+that can wait, while meeting their deadlines and staying under a power limit.
 
-*The dashboard running on the built-in simulation, for a job submitted at 13:00 in
-California. Savings depend heavily on the submission time. See the results below for
-real prices.*
+* **One job:** choose hours by price and carbon, and weigh the cost of every pause.
+* **Shared cluster:** schedule many jobs on up to 4,096 GPUs and beyond, with deadlines, strict
+  priorities, one power limit, and GPU power caps.
+* **Real hardware:** H100, H200, B200, GB200, and GB300 profiles with cooling, idle power, and
+  restarts.
+* **Real prices:** backtested on three years of California market data, without look-ahead.
+
+![VoltEdge overview page with headline savings and monthly cost](docs/overview.png)
 
 ## Results on real prices
 
@@ -45,6 +48,10 @@ What the numbers mean:
 
 See the [full results](docs/backtest/results.md), the [method and its
 limits](docs/backtest.md), and the [decision log](docs/decisions.md).
+
+![One job: the optimized schedule over price and carbon curves](docs/dashboard.png)
+
+*Simulated prices, for a job submitted at 13:00 in California.*
 
 ### Many jobs, one power limit
 
@@ -93,7 +100,8 @@ flowchart LR
 | `backtest.py` | Backtest on historical CAISO day-ahead prices |
 | `cluster_backtest.py` | Backtest of the shared cluster |
 | `main.py` | FastAPI backend |
-| `app.py` | Streamlit dashboard |
+| `app.py` | Streamlit entry point |
+| `dashboard/` | Dashboard pages, charts, and the client that can start the API |
 | `supabase_schema.sql` | Tables for Supabase |
 | `tests/` | Test suite |
 
@@ -101,7 +109,7 @@ flowchart LR
 
 VoltEdge needs Python 3.11, 3.12, or 3.13. No accounts or API keys are required.
 The commands call the virtual environment's Python directly, so there is no
-activation step to forget in the second terminal.
+activation step to forget.
 
 ```bash
 git clone https://github.com/djv1234/VoltEdge.git
@@ -121,13 +129,7 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-Start the API:
-
-```powershell
-.venv\Scripts\python -m uvicorn main:app --port 8000
-```
-
-Start the dashboard in a second terminal, from the same folder:
+Start VoltEdge:
 
 ```powershell
 .venv\Scripts\python -m streamlit run app.py
@@ -143,13 +145,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Start the API:
-
-```bash
-.venv/bin/python -m uvicorn main:app --port 8000
-```
-
-Start the dashboard in a second terminal, from the same folder:
+Start VoltEdge:
 
 ```bash
 .venv/bin/python -m streamlit run app.py
@@ -163,10 +159,19 @@ data and stores records in `voltedge_local.db` (SQLite).
 If you see `ModuleNotFoundError`, the command ran with a different Python than
 the one in `.venv`. Use the full commands above.
 
-To change settings, copy `.env.example` to `.env`, edit it, and restart both
-processes.
+To change settings, copy `.env.example` to `.env`, edit it, and restart VoltEdge. To put
+the dashboard online, see [Host the demo](docs/deploy.md).
 
 ## API
+
+The dashboard starts its own private API. To use the API directly, run it on its own:
+
+```bash
+python -m uvicorn main:app --port 8000
+```
+
+Use the same Python as above, for example `.venv\Scripts\python` on Windows. Set
+`VOLTEDGE_API_URL=http://localhost:8000` in `.env` to connect the dashboard to it.
 
 | Endpoint | Description |
 |----------|-------------|
@@ -185,6 +190,7 @@ Example request:
 curl -X POST http://localhost:8000/schedule/optimize -H "content-type: application/json" -d '{"required_hours": 6, "hardware": "H100", "units": 32}'
 ```
 
+`submit_hour` starts the window at a chosen local hour when the grid data is simulated.
 Send `power_kw` instead of `hardware` and `units` to enter a load directly.
 `idle_power_pct`, `restart_minutes`, and `restart_power_pct` override the defaults.
 
@@ -281,7 +287,7 @@ To add another live feed, implement the `GridDataProvider` protocol in
 
 ## Roadmap
 
-1. A public demo.
+1. Host the [public demo](docs/deploy.md) and link it here.
 
 ## Tests
 
