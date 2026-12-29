@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -61,19 +62,46 @@ def test_visible_prices_match_the_live_provider_across_clock_changes(day):
         assert backtest.visible_prices(times, prices, index).tolist() == expected
 
 
-def test_greedy_matches_the_mixed_integer_solver():
-    times, prices = _history(date(2025, 6, 1), date(2025, 7, 1))
-    for index in range(24, 600, 97):
-        window = prices[index : index + 24].tolist()
-        for hours in (4, 12):
-            greedy = np.dot(solver.solve_greedy(window, hours, 24), window)
-            milp = np.dot(solver._solve_milp(window, hours, 24), window)
-            assert greedy == pytest.approx(milp)
+def _brute_force(prices, required_hours, power):
+    best = np.inf
+    for chosen in itertools.combinations(range(len(prices)), required_hours):
+        mask = np.zeros((1, len(prices)), dtype=np.int8)
+        mask[0, list(chosen)] = 1
+        best = min(best, backtest.bill(mask, np.array([prices]), power)[0])
+    return best
+
+
+@pytest.mark.parametrize("power", backtest.SCENARIOS, ids=lambda power: power.key)
+def test_dynamic_program_matches_brute_force(power):
+    rng = np.random.default_rng(3)
+    for required_hours in (1, 4, 8):
+        prices = rng.normal(5.0, 30.0, (3, 9))  # many negative prices
+        masks = solver.solve_dynamic_program(*backtest._coefficients(prices, power), required_hours, 9)
+        assert (masks.sum(axis=1) == required_hours).all()
+        for row, cost in enumerate(backtest.bill(masks, prices, power)):
+            assert cost == pytest.approx(_brute_force(prices[row], required_hours, power))
+
+
+@pytest.mark.parametrize("power", backtest.SCENARIOS, ids=lambda power: power.key)
+def test_backtest_matches_the_app_solver(power):
+    """The matrix code, the dynamic program, and CBC must agree on cost and billing."""
+    prices = np.random.default_rng(5).normal(15.0, 30.0, (4, 24))
+    for row in prices:
+        result = solver.optimize_schedule(
+            row.tolist(), [0.0] * 24, 7, 1000.0, idle_kw=1000 * power.idle,
+            restart_kw=1000 * power.restart, restart_minutes=power.restart_minutes,
+        )
+        assert result.solver_status == "optimal"
+        window = row[None, :]
+        assert backtest.bill(np.array([result.mask]), window, power)[0] == pytest.approx(result.optimized.cost_usd)
+        assert backtest.bill(np.array([result.baseline_mask]), window, power)[0] == pytest.approx(result.baseline.cost_usd)
+        masks = solver.solve_dynamic_program(*backtest._coefficients(window, power), 7, 24)
+        assert backtest.bill(masks, window, power)[0] == pytest.approx(result.optimized.cost_usd)
 
 
 def test_one_block_and_pause_count():
-    prices = [9.0, 1.0, 9.0, 3.0, 3.0, 9.0]
-    assert backtest.one_block_mask(prices, 2) == [0, 0, 0, 1, 1, 0]
+    prices = np.array([[9.0, 1.0, 9.0, 3.0, 3.0, 9.0]])
+    assert backtest.one_block_masks(prices, 2, backtest.JOB_ENERGY_ONLY).tolist() == [[0, 0, 0, 1, 1, 0]]
     assert backtest.count_pauses([0, 1, 0, 1, 1, 0, 1]) == 2
     assert backtest.count_pauses([1, 1, 0, 0]) == 0
     assert backtest.count_pauses([0, 0]) == 0
@@ -81,14 +109,17 @@ def test_one_block_and_pause_count():
 
 def test_replay_orders_policies_and_accounts_for_every_job():
     times, prices = _history(date(2025, 6, 1), date(2025, 7, 1))
-    result = backtest.replay(times, prices, 6)
-    assert len(result.local_times) == len(prices) - 47
-    assert result.costs["run_now"][0] == pytest.approx(prices[24:30].sum())
-    for policy in backtest.POLICIES:
-        assert (result.costs["perfect_foresight"] <= result.costs[policy] + 1e-9).all()
-    # With every price published, free pausing can never lose to one block.
-    published = np.array([13 <= moment.hour for moment in result.local_times])
-    assert (result.costs["voltedge"][published] <= result.costs["one_block"][published] + 1e-9).all()
+    windows = backtest.build_windows(times, prices)
+    assert len(windows.local_times) == len(prices) - 47
+    published = np.array([13 <= moment.hour for moment in windows.local_times])
+    energy_only = backtest.replay(windows, 6, backtest.JOB_ENERGY_ONLY)
+    assert energy_only.costs["run_now"][0] == pytest.approx(prices[24:30].sum())
+    for power in backtest.SCENARIOS:
+        result = backtest.replay(windows, 6, power)
+        for policy in backtest.POLICIES:
+            assert (result.costs["perfect_foresight"] <= result.costs[policy] + 1e-9).all()
+        # With every price published, VoltEdge can never lose to one block.
+        assert (result.costs["voltedge"][published] <= result.costs["one_block"][published] + 1e-9).all()
 
 
 def test_savings_use_the_total_bill():

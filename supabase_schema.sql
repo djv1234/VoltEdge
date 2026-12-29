@@ -1,5 +1,5 @@
 -- VoltEdge schema for Supabase (PostgreSQL).
--- Run this once in the Supabase dashboard: SQL Editor, New query, paste, Run.
+-- Run this in the Supabase dashboard: SQL Editor, New query, paste, Run.
 
 create table if not exists public.grid_logs (
     id bigint generated always as identity primary key,
@@ -41,6 +41,15 @@ create table if not exists public.schedules (
 
 create index if not exists schedules_created_at_idx
     on public.schedules (created_at desc);
+
+-- Columns added after the first release. Rerun this file to upgrade an older project.
+alter table public.schedules add column if not exists hardware text;
+alter table public.schedules add column if not exists gpu_count integer;
+alter table public.schedules add column if not exists pue double precision;
+alter table public.schedules add column if not exists idle_power_pct double precision not null default 0;
+alter table public.schedules add column if not exists restart_power_pct double precision not null default 0;
+alter table public.schedules add column if not exists restart_minutes double precision not null default 0;
+alter table public.schedules add column if not exists optimized_starts integer;
 
 -- Enable row level security with no policies. The backend connects with the
 -- service role key, which bypasses RLS. Browser clients that hold only the

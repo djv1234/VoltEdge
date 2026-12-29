@@ -9,8 +9,10 @@ reads real CAISO prices and EIA fuel mix data when ``EIA_API_KEY`` is set.
 If a live provider raises, the client falls back to the simulation
 automatically and records the reason in ``GridForecast.notice``.
 
-All simulation parameters below are illustrative. They are not measured market
-data for the named regions.
+The CAISO simulation is fitted to average hourly prices and fuel mix from
+December 2023 through November 2026, so its daily shape is realistic. It models an
+average day: no seasons, price spikes, or negative prices. The parameters of every
+other region are illustrative and are not based on measured data.
 """
 
 from __future__ import annotations
@@ -54,6 +56,10 @@ class RegionProfile:
     diurnal_carbon_amplitude: float
     evening_carbon_spike: float
     midday_solar_carbon_dip: float
+    # Sustained daytime drops caused by heavy solar output. Zero disables them.
+    solar_price_drop: float = 0.0
+    solar_carbon_drop: float = 0.0
+    evening_peak_hour: float = 18.0
 
 
 REGIONS: dict[str, RegionProfile] = {
@@ -61,13 +67,16 @@ REGIONS: dict[str, RegionProfile] = {
         code="CAISO",
         name="California ISO",
         timezone="America/Los_Angeles",
-        base_price=48.0,
-        diurnal_price_amplitude=12.0,
-        evening_price_spike=70.0,
-        base_carbon=260.0,
-        diurnal_carbon_amplitude=40.0,
-        evening_carbon_spike=150.0,
-        midday_solar_carbon_dip=35.0,
+        base_price=42.5,
+        diurnal_price_amplitude=0.0,
+        evening_price_spike=10.0,
+        base_carbon=200.0,
+        diurnal_carbon_amplitude=0.0,
+        evening_carbon_spike=5.0,
+        midday_solar_carbon_dip=0.0,
+        solar_price_drop=32.5,
+        solar_carbon_drop=130.0,
+        evening_peak_hour=19.0,
     ),
     "ERCOT": RegionProfile(
         code="ERCOT",
@@ -174,11 +183,17 @@ def _gaussian(x: float, center: float, width: float) -> float:
     return math.exp(-0.5 * ((x - center) / width) ** 2)
 
 
-class SimulatedGridProvider:
-    """Generates diurnal sinusoidal grid curves.
+def _solar_window(hour: float) -> float:
+    """Return about 1 from 09:00 to 15:00 and about 0 at night, with smooth shoulders."""
+    return 0.5 * (math.tanh((hour - 7.4) / 1.2) - math.tanh((hour - 16.4) / 1.2))
 
-    Each curve dips overnight (minimum near 03:00 local time) and spikes between
-    16:00 and 20:00 local time (peak near 18:00). Noise is seeded per region and
+
+class SimulatedGridProvider:
+    """Generates daily grid curves.
+
+    In CAISO, prices and carbon fall sharply while the sun is up and peak near
+    19:00. In the other regions they dip overnight (minimum near 03:00 local time)
+    and peak near 18:00. Noise is seeded per region and
     per hour, so a given hour always produces the same values. That keeps the
     forecast stable while the 24-hour window rolls forward.
     """
@@ -204,9 +219,10 @@ class SimulatedGridProvider:
 
         # A 24-hour cosine with its trough at 03:00 and its crest at 15:00.
         diurnal = math.cos(2.0 * math.pi * (hour - 15.0) / 24.0)
-        evening_spike = _gaussian(hour, 18.0, 1.7)
+        evening_spike = _gaussian(hour, profile.evening_peak_hour, 1.7)
         morning_ramp = _gaussian(hour, 8.0, 1.5)
         midday_solar = _gaussian(hour, 12.0, 2.0)
+        solar_window = _solar_window(hour)
         price_noise, carbon_noise = self._noise(profile.code, timestamp)
 
         price = (
@@ -214,6 +230,7 @@ class SimulatedGridProvider:
             + profile.diurnal_price_amplitude * diurnal
             + profile.evening_price_spike * evening_spike
             + 0.12 * profile.evening_price_spike * morning_ramp
+            - profile.solar_price_drop * solar_window
             + price_noise
         )
         carbon = (
@@ -221,6 +238,7 @@ class SimulatedGridProvider:
             + profile.diurnal_carbon_amplitude * diurnal
             + profile.evening_carbon_spike * evening_spike
             - profile.midday_solar_carbon_dip * midday_solar
+            - profile.solar_carbon_drop * solar_window
             + carbon_noise
         )
         return RawGridPoint(

@@ -7,2274 +7,2391 @@
   "price_min": -67.08,
   "price_max": 614.42,
   "negative_hours_pct": 12.12,
+  "chart_job_hours": 6,
   "results": [
     {
       "job_hours": 4,
       "jobs": 26257,
       "mean_cost_usd_per_mw": {
-        "run_now": 127.35,
-        "one_block": 37.12,
-        "voltedge": 35.97,
-        "perfect_foresight": 34.5
+        "run_now": 274.74,
+        "one_block": 204.78,
+        "voltedge": 204.03,
+        "perfect_foresight": 202.91
       },
       "savings_pct": {
-        "one_block": 70.86,
-        "voltedge": 71.75,
-        "perfect_foresight": 72.91
+        "one_block": 25.46,
+        "voltedge": 25.74,
+        "perfect_foresight": 26.15
       },
       "jobs_costlier_than_run_now_pct": {
-        "one_block": 1.29,
-        "voltedge": 3.92,
+        "one_block": 1.23,
+        "voltedge": 3.63,
         "perfect_foresight": 0.0
       },
-      "mean_pauses": 0.592,
-      "break_even_usd_per_mw_per_pause": 1.93,
+      "mean_pauses": 0.416,
+      "mean_savings_usd_per_mw": 70.71,
       "by_year": {
         "2023-12 to 2024-11": {
-          "one_block": 83.14,
-          "voltedge": 83.95,
-          "perfect_foresight": 84.95
+          "one_block": 29.87,
+          "voltedge": 30.12,
+          "perfect_foresight": 30.47
         },
         "2024-12 to 2025-11": {
-          "one_block": 70.93,
-          "voltedge": 71.98,
-          "perfect_foresight": 73.11
+          "one_block": 25.5,
+          "voltedge": 25.81,
+          "perfect_foresight": 26.21
         },
         "2025-12 to 2026-11": {
-          "one_block": 57.14,
-          "voltedge": 57.98,
-          "perfect_foresight": 59.34
+          "one_block": 20.54,
+          "voltedge": 20.79,
+          "perfect_foresight": 21.28
         }
       },
       "by_month": {
         "2023-12": {
-          "one_block": 48.76,
-          "voltedge": 49.52,
-          "perfect_foresight": 50.37
+          "one_block": 17.54,
+          "voltedge": 17.79,
+          "perfect_foresight": 18.09
         },
         "2024-01": {
-          "one_block": 54.51,
-          "voltedge": 55.31,
-          "perfect_foresight": 55.64
+          "one_block": 19.59,
+          "voltedge": 19.85,
+          "perfect_foresight": 19.97
         },
         "2024-02": {
-          "one_block": 93.12,
-          "voltedge": 94.17,
-          "perfect_foresight": 95.62
+          "one_block": 33.74,
+          "voltedge": 34.09,
+          "perfect_foresight": 34.61
         },
         "2024-03": {
-          "one_block": 265.59,
-          "voltedge": 267.53,
-          "perfect_foresight": 269.18
+          "one_block": 95.18,
+          "voltedge": 95.87,
+          "perfect_foresight": 96.46
         },
         "2024-04": {
-          "one_block": 412.71,
-          "voltedge": 414.57,
-          "perfect_foresight": 420.27
+          "one_block": 148.14,
+          "voltedge": 148.76,
+          "perfect_foresight": 150.82
         },
         "2024-05": {
-          "one_block": 292.97,
-          "voltedge": 296.12,
-          "perfect_foresight": 300.48
+          "one_block": 105.63,
+          "voltedge": 106.74,
+          "perfect_foresight": 108.3
         },
         "2024-06": {
-          "one_block": 84.92,
-          "voltedge": 85.52,
-          "perfect_foresight": 87.71
+          "one_block": 30.16,
+          "voltedge": 30.31,
+          "perfect_foresight": 31.09
         },
         "2024-07": {
-          "one_block": 38.84,
-          "voltedge": 39.3,
-          "perfect_foresight": 39.81
+          "one_block": 13.93,
+          "voltedge": 14.04,
+          "perfect_foresight": 14.22
         },
         "2024-08": {
-          "one_block": 46.51,
-          "voltedge": 46.86,
-          "perfect_foresight": 47.37
+          "one_block": 16.8,
+          "voltedge": 16.88,
+          "perfect_foresight": 17.07
         },
         "2024-09": {
-          "one_block": 61.69,
-          "voltedge": 62.19,
-          "perfect_foresight": 62.94
+          "one_block": 22.11,
+          "voltedge": 22.27,
+          "perfect_foresight": 22.52
         },
         "2024-10": {
-          "one_block": 60.96,
-          "voltedge": 61.66,
-          "perfect_foresight": 62.11
+          "one_block": 21.98,
+          "voltedge": 22.17,
+          "perfect_foresight": 22.34
         },
         "2024-11": {
-          "one_block": 77.36,
-          "voltedge": 78.01,
-          "perfect_foresight": 78.7
+          "one_block": 27.76,
+          "voltedge": 27.98,
+          "perfect_foresight": 28.21
         },
         "2024-12": {
-          "one_block": 44.32,
-          "voltedge": 45.18,
-          "perfect_foresight": 45.97
+          "one_block": 15.98,
+          "voltedge": 16.25,
+          "perfect_foresight": 16.54
         },
         "2025-01": {
-          "one_block": 72.97,
-          "voltedge": 73.97,
-          "perfect_foresight": 74.41
+          "one_block": 26.29,
+          "voltedge": 26.63,
+          "perfect_foresight": 26.77
         },
         "2025-02": {
-          "one_block": 116.38,
-          "voltedge": 117.13,
-          "perfect_foresight": 117.93
+          "one_block": 41.9,
+          "voltedge": 42.15,
+          "perfect_foresight": 42.45
         },
         "2025-03": {
-          "one_block": 153.24,
-          "voltedge": 154.21,
-          "perfect_foresight": 156.09
+          "one_block": 55.19,
+          "voltedge": 55.52,
+          "perfect_foresight": 56.19
         },
         "2025-04": {
-          "one_block": 156.88,
-          "voltedge": 158.26,
-          "perfect_foresight": 159.57
+          "one_block": 55.98,
+          "voltedge": 56.47,
+          "perfect_foresight": 56.93
         },
         "2025-05": {
-          "one_block": 102.75,
-          "voltedge": 105.07,
-          "perfect_foresight": 106.62
+          "one_block": 36.83,
+          "voltedge": 37.56,
+          "perfect_foresight": 38.11
         },
         "2025-06": {
-          "one_block": 69.02,
-          "voltedge": 71.13,
-          "perfect_foresight": 72.55
+          "one_block": 24.77,
+          "voltedge": 25.37,
+          "perfect_foresight": 25.88
         },
         "2025-07": {
-          "one_block": 40.95,
-          "voltedge": 41.91,
-          "perfect_foresight": 42.79
+          "one_block": 14.75,
+          "voltedge": 14.98,
+          "perfect_foresight": 15.28
         },
         "2025-08": {
-          "one_block": 33.73,
-          "voltedge": 34.17,
-          "perfect_foresight": 35.12
+          "one_block": 12.1,
+          "voltedge": 12.17,
+          "perfect_foresight": 12.51
         },
         "2025-09": {
-          "one_block": 43.54,
-          "voltedge": 44.54,
-          "perfect_foresight": 45.7
+          "one_block": 15.7,
+          "voltedge": 15.92,
+          "perfect_foresight": 16.37
         },
         "2025-10": {
-          "one_block": 78.81,
-          "voltedge": 80.13,
-          "perfect_foresight": 81.21
+          "one_block": 28.31,
+          "voltedge": 28.71,
+          "perfect_foresight": 29.09
         },
         "2025-11": {
-          "one_block": 42.41,
-          "voltedge": 42.95,
-          "perfect_foresight": 44.78
+          "one_block": 15.2,
+          "voltedge": 15.4,
+          "perfect_foresight": 15.99
         },
         "2025-12": {
-          "one_block": 28.69,
-          "voltedge": 29.18,
-          "perfect_foresight": 29.91
+          "one_block": 10.38,
+          "voltedge": 10.47,
+          "perfect_foresight": 10.72
         },
         "2026-01": {
-          "one_block": 43.32,
-          "voltedge": 44.22,
-          "perfect_foresight": 45.17
+          "one_block": 15.63,
+          "voltedge": 15.85,
+          "perfect_foresight": 16.19
         },
         "2026-02": {
-          "one_block": 66.19,
-          "voltedge": 66.82,
-          "perfect_foresight": 68.71
+          "one_block": 23.96,
+          "voltedge": 24.15,
+          "perfect_foresight": 24.81
         },
         "2026-03": {
-          "one_block": 119.63,
-          "voltedge": 120.59,
-          "perfect_foresight": 122.0
+          "one_block": 42.92,
+          "voltedge": 43.24,
+          "perfect_foresight": 43.73
         },
         "2026-04": {
-          "one_block": 216.06,
-          "voltedge": 218.94,
-          "perfect_foresight": 221.85
+          "one_block": 77.76,
+          "voltedge": 78.82,
+          "perfect_foresight": 79.82
         },
         "2026-05": {
-          "one_block": 183.96,
-          "voltedge": 186.15,
-          "perfect_foresight": 188.96
+          "one_block": 65.64,
+          "voltedge": 66.51,
+          "perfect_foresight": 67.39
         },
         "2026-06": {
-          "one_block": 102.99,
-          "voltedge": 104.71,
-          "perfect_foresight": 107.16
+          "one_block": 37.05,
+          "voltedge": 37.72,
+          "perfect_foresight": 38.56
         },
         "2026-07": {
-          "one_block": 33.09,
-          "voltedge": 33.78,
-          "perfect_foresight": 34.23
+          "one_block": 11.83,
+          "voltedge": 11.98,
+          "perfect_foresight": 12.17
         },
         "2026-08": {
-          "one_block": 33.12,
-          "voltedge": 33.38,
-          "perfect_foresight": 34.36
+          "one_block": 11.85,
+          "voltedge": 11.91,
+          "perfect_foresight": 12.3
         },
         "2026-09": {
-          "one_block": 43.89,
-          "voltedge": 44.25,
-          "perfect_foresight": 46.02
+          "one_block": 15.76,
+          "voltedge": 15.8,
+          "perfect_foresight": 16.45
         },
         "2026-10": {
-          "one_block": 43.11,
-          "voltedge": 44.33,
-          "perfect_foresight": 45.87
+          "one_block": 15.53,
+          "voltedge": 15.88,
+          "perfect_foresight": 16.42
         },
         "2026-11": {
-          "one_block": 65.65,
-          "voltedge": 66.65,
-          "perfect_foresight": 68.3
+          "one_block": 23.67,
+          "voltedge": 24.0,
+          "perfect_foresight": 24.57
         }
       },
       "monthly_mean_cost_usd_per_mw": {
         "2023-12": {
-          "run_now": 181.41,
-          "one_block": 92.96,
-          "voltedge": 91.58,
-          "perfect_foresight": 90.03
+          "run_now": 391.32,
+          "one_block": 322.68,
+          "voltedge": 321.7,
+          "perfect_foresight": 320.53
         },
         "2024-01": {
-          "run_now": 262.25,
-          "one_block": 119.31,
-          "voltedge": 117.2,
-          "perfect_foresight": 116.34
+          "run_now": 566.02,
+          "one_block": 455.12,
+          "voltedge": 453.65,
+          "perfect_foresight": 453.01
         },
         "2024-02": {
-          "run_now": 130.71,
-          "one_block": 8.99,
-          "voltedge": 7.63,
-          "perfect_foresight": 5.72
+          "run_now": 279.82,
+          "one_block": 185.41,
+          "voltedge": 184.42,
+          "perfect_foresight": 182.97
         },
         "2024-03": {
-          "run_now": 65.6,
-          "one_block": -108.63,
-          "voltedge": -109.9,
-          "perfect_foresight": -110.98
+          "run_now": 141.65,
+          "one_block": 6.83,
+          "voltedge": 5.85,
+          "perfect_foresight": 5.02
         },
         "2024-04": {
-          "run_now": 40.16,
-          "one_block": -125.58,
-          "voltedge": -126.33,
-          "perfect_foresight": -128.62
+          "run_now": 86.54,
+          "one_block": -41.66,
+          "voltedge": -42.2,
+          "perfect_foresight": -43.99
         },
         "2024-05": {
-          "run_now": 40.18,
-          "one_block": -77.54,
-          "voltedge": -78.81,
-          "perfect_foresight": -80.56
+          "run_now": 86.26,
+          "one_block": -4.86,
+          "voltedge": -5.82,
+          "perfect_foresight": -7.16
         },
         "2024-06": {
-          "run_now": 93.08,
-          "one_block": 14.03,
-          "voltedge": 13.48,
-          "perfect_foresight": 11.44
+          "run_now": 203.24,
+          "one_block": 141.94,
+          "voltedge": 141.64,
+          "perfect_foresight": 140.06
         },
         "2024-07": {
-          "run_now": 187.0,
-          "one_block": 114.37,
-          "voltedge": 113.51,
-          "perfect_foresight": 112.56
+          "run_now": 404.51,
+          "one_block": 348.16,
+          "voltedge": 347.7,
+          "perfect_foresight": 346.99
         },
         "2024-08": {
-          "run_now": 153.79,
-          "one_block": 82.26,
-          "voltedge": 81.72,
-          "perfect_foresight": 80.94
+          "run_now": 330.13,
+          "one_block": 274.67,
+          "voltedge": 274.41,
+          "perfect_foresight": 273.79
         },
         "2024-09": {
-          "run_now": 145.48,
-          "one_block": 55.73,
-          "voltedge": 55.01,
-          "perfect_foresight": 53.91
+          "run_now": 315.12,
+          "one_block": 245.44,
+          "voltedge": 244.96,
+          "perfect_foresight": 244.16
         },
         "2024-10": {
-          "run_now": 149.52,
-          "one_block": 58.37,
-          "voltedge": 57.33,
-          "perfect_foresight": 56.64
+          "run_now": 321.74,
+          "one_block": 251.03,
+          "voltedge": 250.41,
+          "perfect_foresight": 249.87
         },
         "2024-11": {
-          "run_now": 137.25,
-          "one_block": 31.07,
-          "voltedge": 30.18,
-          "perfect_foresight": 29.24
+          "run_now": 296.96,
+          "one_block": 214.54,
+          "voltedge": 213.87,
+          "perfect_foresight": 213.2
         },
         "2024-12": {
-          "run_now": 159.86,
-          "one_block": 89.01,
-          "voltedge": 87.63,
-          "perfect_foresight": 86.37
+          "run_now": 344.1,
+          "one_block": 289.12,
+          "voltedge": 288.2,
+          "perfect_foresight": 287.2
         },
         "2025-01": {
-          "run_now": 165.37,
-          "one_block": 44.7,
-          "voltedge": 43.05,
-          "perfect_foresight": 42.32
+          "run_now": 356.13,
+          "one_block": 262.49,
+          "voltedge": 261.29,
+          "perfect_foresight": 260.78
         },
         "2025-02": {
-          "run_now": 123.59,
-          "one_block": -20.25,
-          "voltedge": -21.17,
-          "perfect_foresight": -22.15
+          "run_now": 266.23,
+          "one_block": 154.67,
+          "voltedge": 154.01,
+          "perfect_foresight": 153.23
         },
         "2025-03": {
-          "run_now": 97.51,
-          "one_block": -51.92,
-          "voltedge": -52.86,
-          "perfect_foresight": -54.69
+          "run_now": 209.77,
+          "one_block": 94.01,
+          "voltedge": 93.3,
+          "perfect_foresight": 91.89
         },
         "2025-04": {
-          "run_now": 71.28,
-          "one_block": -40.54,
-          "voltedge": -41.53,
-          "perfect_foresight": -42.46
+          "run_now": 154.76,
+          "one_block": 68.12,
+          "voltedge": 67.37,
+          "perfect_foresight": 66.65
         },
         "2025-05": {
-          "run_now": 89.29,
-          "one_block": -2.46,
-          "voltedge": -4.52,
-          "perfect_foresight": -5.91
+          "run_now": 193.15,
+          "one_block": 122.02,
+          "voltedge": 120.6,
+          "perfect_foresight": 119.55
         },
         "2025-06": {
-          "run_now": 110.2,
-          "one_block": 34.13,
-          "voltedge": 31.82,
-          "perfect_foresight": 30.25
+          "run_now": 238.46,
+          "one_block": 179.38,
+          "voltedge": 177.97,
+          "perfect_foresight": 176.76
         },
         "2025-07": {
-          "run_now": 142.49,
-          "one_block": 84.14,
-          "voltedge": 82.77,
-          "perfect_foresight": 81.52
+          "run_now": 306.67,
+          "one_block": 261.45,
+          "voltedge": 260.75,
+          "perfect_foresight": 259.82
         },
         "2025-08": {
-          "run_now": 156.63,
-          "one_block": 103.8,
-          "voltedge": 103.11,
-          "perfect_foresight": 101.62
+          "run_now": 338.31,
+          "one_block": 297.38,
+          "voltedge": 297.13,
+          "perfect_foresight": 295.97
         },
         "2025-09": {
-          "run_now": 156.1,
-          "one_block": 88.14,
-          "voltedge": 86.58,
-          "perfect_foresight": 84.76
+          "run_now": 335.75,
+          "one_block": 283.03,
+          "voltedge": 282.3,
+          "perfect_foresight": 280.8
         },
         "2025-10": {
-          "run_now": 124.42,
-          "one_block": 26.37,
-          "voltedge": 24.73,
-          "perfect_foresight": 23.37
+          "run_now": 268.86,
+          "one_block": 192.75,
+          "voltedge": 191.68,
+          "perfect_foresight": 190.65
         },
         "2025-11": {
-          "run_now": 162.32,
-          "one_block": 93.47,
-          "voltedge": 92.61,
-          "perfect_foresight": 89.64
+          "run_now": 351.41,
+          "one_block": 298.01,
+          "voltedge": 297.3,
+          "perfect_foresight": 295.2
         },
         "2025-12": {
-          "run_now": 146.14,
-          "one_block": 104.21,
-          "voltedge": 103.49,
-          "perfect_foresight": 102.43
+          "run_now": 314.3,
+          "one_block": 281.66,
+          "voltedge": 281.39,
+          "perfect_foresight": 280.59
         },
         "2026-01": {
-          "run_now": 136.66,
-          "one_block": 77.46,
-          "voltedge": 76.23,
-          "perfect_foresight": 74.93
+          "run_now": 294.08,
+          "one_block": 248.11,
+          "voltedge": 247.47,
+          "perfect_foresight": 246.46
         },
         "2026-02": {
-          "run_now": 97.67,
-          "one_block": 33.02,
-          "voltedge": 32.4,
-          "perfect_foresight": 30.56
+          "run_now": 209.42,
+          "one_block": 159.25,
+          "voltedge": 158.84,
+          "perfect_foresight": 157.47
         },
         "2026-03": {
-          "run_now": 66.24,
-          "one_block": -13.0,
-          "voltedge": -13.64,
-          "perfect_foresight": -14.57
+          "run_now": 143.16,
+          "one_block": 81.72,
+          "voltedge": 81.25,
+          "perfect_foresight": 80.56
         },
         "2026-04": {
-          "run_now": 35.32,
-          "one_block": -40.99,
-          "voltedge": -42.0,
-          "perfect_foresight": -43.03
+          "run_now": 75.98,
+          "one_block": 16.9,
+          "voltedge": 16.09,
+          "perfect_foresight": 15.33
         },
         "2026-05": {
-          "run_now": 38.43,
-          "one_block": -32.26,
-          "voltedge": -33.11,
-          "perfect_foresight": -34.19
+          "run_now": 83.45,
+          "one_block": 28.67,
+          "voltedge": 27.95,
+          "perfect_foresight": 27.21
         },
         "2026-06": {
-          "run_now": 63.63,
-          "one_block": -1.9,
-          "voltedge": -3.0,
-          "perfect_foresight": -4.56
+          "run_now": 136.96,
+          "one_block": 86.22,
+          "voltedge": 85.3,
+          "perfect_foresight": 84.15
         },
         "2026-07": {
-          "run_now": 150.72,
-          "one_block": 100.84,
-          "voltedge": 99.81,
-          "perfect_foresight": 99.12
+          "run_now": 327.21,
+          "one_block": 288.51,
+          "voltedge": 288.0,
+          "perfect_foresight": 287.39
         },
         "2026-08": {
-          "run_now": 201.29,
-          "one_block": 134.62,
-          "voltedge": 134.11,
-          "perfect_foresight": 132.12
+          "run_now": 433.96,
+          "one_block": 382.52,
+          "voltedge": 382.29,
+          "perfect_foresight": 380.58
         },
         "2026-09": {
-          "run_now": 163.19,
-          "one_block": 91.56,
-          "voltedge": 90.98,
-          "perfect_foresight": 88.1
+          "run_now": 352.55,
+          "one_block": 296.99,
+          "voltedge": 296.86,
+          "perfect_foresight": 294.55
         },
         "2026-10": {
-          "run_now": 186.94,
-          "one_block": 106.35,
-          "voltedge": 104.08,
-          "perfect_foresight": 101.19
+          "run_now": 403.1,
+          "one_block": 340.52,
+          "voltedge": 339.1,
+          "perfect_foresight": 336.89
         },
         "2026-11": {
-          "run_now": 145.37,
-          "one_block": 49.94,
-          "voltedge": 48.49,
-          "perfect_foresight": 46.09
+          "run_now": 313.07,
+          "one_block": 238.98,
+          "voltedge": 237.94,
+          "perfect_foresight": 236.15
         }
       },
       "workday": {
-        "one_block": 49.52,
-        "voltedge": 52.35,
-        "perfect_foresight": 56.67
+        "one_block": 13.36,
+        "voltedge": 14.03,
+        "perfect_foresight": 15.2
       },
       "by_submission_hour": {
         "00": {
-          "one_block": 76.61,
-          "voltedge": 76.87,
-          "perfect_foresight": 76.87
+          "one_block": 31.42,
+          "voltedge": 31.5,
+          "perfect_foresight": 31.5
         },
         "01": {
-          "one_block": 76.25,
-          "voltedge": 76.52,
-          "perfect_foresight": 76.6
+          "one_block": 31.01,
+          "voltedge": 31.09,
+          "perfect_foresight": 31.12
         },
         "02": {
-          "one_block": 76.33,
-          "voltedge": 76.6,
-          "perfect_foresight": 76.72
+          "one_block": 31.23,
+          "voltedge": 31.31,
+          "perfect_foresight": 31.35
         },
         "03": {
-          "one_block": 77.29,
-          "voltedge": 77.56,
-          "perfect_foresight": 77.73
+          "one_block": 32.26,
+          "voltedge": 32.34,
+          "perfect_foresight": 32.41
         },
         "04": {
-          "one_block": 76.5,
-          "voltedge": 76.78,
-          "perfect_foresight": 77.01
+          "one_block": 31.3,
+          "voltedge": 31.38,
+          "perfect_foresight": 31.47
         },
         "05": {
-          "one_block": 72.67,
-          "voltedge": 73.0,
-          "perfect_foresight": 73.29
+          "one_block": 27.17,
+          "voltedge": 27.26,
+          "perfect_foresight": 27.36
         },
         "06": {
-          "one_block": 64.75,
-          "voltedge": 65.17,
-          "perfect_foresight": 65.57
+          "one_block": 20.57,
+          "voltedge": 20.67,
+          "perfect_foresight": 20.79
         },
         "07": {
-          "one_block": 48.28,
-          "voltedge": 48.9,
-          "perfect_foresight": 49.49
+          "one_block": 11.66,
+          "voltedge": 11.77,
+          "perfect_foresight": 11.91
         },
         "08": {
-          "one_block": 24.7,
-          "voltedge": 25.58,
-          "perfect_foresight": 27.2
+          "one_block": 4.41,
+          "voltedge": 4.53,
+          "perfect_foresight": 4.78
         },
         "09": {
-          "one_block": 10.89,
-          "voltedge": 11.73,
-          "perfect_foresight": 19.36
+          "one_block": 1.7,
+          "voltedge": 1.72,
+          "perfect_foresight": 2.85
         },
         "10": {
-          "one_block": 4.64,
-          "voltedge": 6.1,
-          "perfect_foresight": 22.68
+          "one_block": 0.7,
+          "voltedge": 0.74,
+          "perfect_foresight": 3.22
         },
         "11": {
-          "one_block": 1.51,
-          "voltedge": 4.54,
-          "perfect_foresight": 30.4
+          "one_block": 0.13,
+          "voltedge": 0.46,
+          "perfect_foresight": 4.42
         },
         "12": {
-          "one_block": 8.78,
-          "voltedge": 18.07,
-          "perfect_foresight": 43.28
+          "one_block": 1.52,
+          "voltedge": 2.97,
+          "perfect_foresight": 7.29
         },
         "13": {
-          "one_block": 49.75,
-          "voltedge": 56.57,
-          "perfect_foresight": 56.57
+          "one_block": 10.86,
+          "voltedge": 12.27,
+          "perfect_foresight": 12.27
         },
         "14": {
-          "one_block": 62.03,
-          "voltedge": 66.97,
-          "perfect_foresight": 66.97
+          "one_block": 17.76,
+          "voltedge": 19.09,
+          "perfect_foresight": 19.09
         },
         "15": {
-          "one_block": 71.93,
-          "voltedge": 74.51,
-          "perfect_foresight": 74.51
+          "one_block": 26.17,
+          "voltedge": 27.05,
+          "perfect_foresight": 27.05
         },
         "16": {
-          "one_block": 78.02,
-          "voltedge": 78.97,
-          "perfect_foresight": 78.97
+          "one_block": 33.12,
+          "voltedge": 33.48,
+          "perfect_foresight": 33.48
         },
         "17": {
-          "one_block": 80.74,
-          "voltedge": 81.03,
-          "perfect_foresight": 81.03
+          "one_block": 36.92,
+          "voltedge": 37.02,
+          "perfect_foresight": 37.02
         },
         "18": {
-          "one_block": 81.72,
-          "voltedge": 81.93,
-          "perfect_foresight": 81.93
+          "one_block": 38.47,
+          "voltedge": 38.54,
+          "perfect_foresight": 38.54
         },
         "19": {
-          "one_block": 81.24,
-          "voltedge": 81.46,
-          "perfect_foresight": 81.46
+          "one_block": 37.76,
+          "voltedge": 37.83,
+          "perfect_foresight": 37.83
         },
         "20": {
-          "one_block": 80.02,
-          "voltedge": 80.25,
-          "perfect_foresight": 80.25
+          "one_block": 35.93,
+          "voltedge": 36.0,
+          "perfect_foresight": 36.0
         },
         "21": {
-          "one_block": 79.0,
-          "voltedge": 79.25,
-          "perfect_foresight": 79.25
+          "one_block": 34.51,
+          "voltedge": 34.58,
+          "perfect_foresight": 34.58
         },
         "22": {
-          "one_block": 78.03,
-          "voltedge": 78.29,
-          "perfect_foresight": 78.29
+          "one_block": 33.2,
+          "voltedge": 33.28,
+          "perfect_foresight": 33.28
         },
         "23": {
-          "one_block": 77.22,
-          "voltedge": 77.49,
-          "perfect_foresight": 77.49
+          "one_block": 32.17,
+          "voltedge": 32.25,
+          "perfect_foresight": 32.25
         }
       },
-      "late_publication_savings_pct": 70.92
+      "late_publication_savings_pct": 25.45
     },
     {
       "job_hours": 6,
       "jobs": 26257,
       "mean_cost_usd_per_mw": {
-        "run_now": 191.03,
-        "one_block": 64.23,
-        "voltedge": 58.93,
-        "perfect_foresight": 57.76
+        "run_now": 323.77,
+        "one_block": 225.77,
+        "voltedge": 221.83,
+        "perfect_foresight": 220.94
       },
       "savings_pct": {
-        "one_block": 66.38,
-        "voltedge": 69.15,
-        "perfect_foresight": 69.76
+        "one_block": 30.27,
+        "voltedge": 31.48,
+        "perfect_foresight": 31.76
       },
       "jobs_costlier_than_run_now_pct": {
-        "one_block": 0.84,
-        "voltedge": 2.83,
+        "one_block": 0.81,
+        "voltedge": 2.79,
         "perfect_foresight": 0.0
       },
-      "mean_pauses": 0.501,
-      "break_even_usd_per_mw_per_pause": 10.58,
+      "mean_pauses": 0.398,
+      "mean_savings_usd_per_mw": 101.94,
       "by_year": {
         "2023-12 to 2024-11": {
-          "one_block": 77.25,
-          "voltedge": 80.55,
-          "perfect_foresight": 81.03
+          "one_block": 35.21,
+          "voltedge": 36.67,
+          "perfect_foresight": 36.89
         },
         "2024-12 to 2025-11": {
-          "one_block": 66.51,
-          "voltedge": 69.34,
-          "perfect_foresight": 69.92
+          "one_block": 30.34,
+          "voltedge": 31.56,
+          "perfect_foresight": 31.83
         },
         "2025-12 to 2026-11": {
-          "one_block": 54.16,
-          "voltedge": 56.29,
-          "perfect_foresight": 57.09
+          "one_block": 24.71,
+          "voltedge": 25.64,
+          "perfect_foresight": 25.99
         }
       },
       "by_month": {
         "2023-12": {
-          "one_block": 44.21,
-          "voltedge": 47.28,
-          "perfect_foresight": 47.69
+          "one_block": 20.15,
+          "voltedge": 21.47,
+          "perfect_foresight": 21.68
         },
         "2024-01": {
-          "one_block": 47.48,
-          "voltedge": 50.54,
-          "perfect_foresight": 50.78
+          "one_block": 21.62,
+          "voltedge": 22.97,
+          "perfect_foresight": 23.07
         },
         "2024-02": {
-          "one_block": 85.02,
-          "voltedge": 90.08,
-          "perfect_foresight": 90.69
+          "one_block": 39.0,
+          "voltedge": 41.26,
+          "perfect_foresight": 41.56
         },
         "2024-03": {
-          "one_block": 246.91,
-          "voltedge": 256.56,
-          "perfect_foresight": 257.54
+          "one_block": 112.45,
+          "voltedge": 116.88,
+          "perfect_foresight": 117.32
         },
         "2024-04": {
-          "one_block": 395.19,
-          "voltedge": 405.64,
-          "perfect_foresight": 408.6
+          "one_block": 180.18,
+          "voltedge": 184.95,
+          "perfect_foresight": 186.3
         },
         "2024-05": {
-          "one_block": 284.28,
-          "voltedge": 290.76,
-          "perfect_foresight": 293.14
+          "one_block": 130.05,
+          "voltedge": 133.02,
+          "perfect_foresight": 134.09
         },
         "2024-06": {
-          "one_block": 80.01,
-          "voltedge": 82.45,
-          "perfect_foresight": 83.48
+          "one_block": 36.12,
+          "voltedge": 37.23,
+          "perfect_foresight": 37.67
         },
         "2024-07": {
-          "one_block": 36.49,
-          "voltedge": 37.68,
-          "perfect_foresight": 37.86
+          "one_block": 16.61,
+          "voltedge": 17.08,
+          "perfect_foresight": 17.16
         },
         "2024-08": {
-          "one_block": 43.06,
-          "voltedge": 44.61,
-          "perfect_foresight": 44.8
+          "one_block": 19.71,
+          "voltedge": 20.37,
+          "perfect_foresight": 20.46
         },
         "2024-09": {
-          "one_block": 57.92,
-          "voltedge": 59.95,
-          "perfect_foresight": 60.31
+          "one_block": 26.33,
+          "voltedge": 27.22,
+          "perfect_foresight": 27.38
         },
         "2024-10": {
-          "one_block": 56.81,
-          "voltedge": 59.34,
-          "perfect_foresight": 59.56
+          "one_block": 25.99,
+          "voltedge": 27.1,
+          "perfect_foresight": 27.19
         },
         "2024-11": {
-          "one_block": 71.82,
-          "voltedge": 75.92,
-          "perfect_foresight": 76.07
+          "one_block": 32.71,
+          "voltedge": 34.55,
+          "perfect_foresight": 34.62
         },
         "2024-12": {
-          "one_block": 39.62,
-          "voltedge": 42.39,
-          "perfect_foresight": 42.7
+          "one_block": 18.1,
+          "voltedge": 19.32,
+          "perfect_foresight": 19.46
         },
         "2025-01": {
-          "one_block": 65.17,
-          "voltedge": 69.08,
-          "perfect_foresight": 69.29
+          "one_block": 29.73,
+          "voltedge": 31.48,
+          "perfect_foresight": 31.58
         },
         "2025-02": {
-          "one_block": 108.22,
-          "voltedge": 113.22,
-          "perfect_foresight": 113.67
+          "one_block": 49.42,
+          "voltedge": 51.69,
+          "perfect_foresight": 51.9
         },
         "2025-03": {
-          "one_block": 144.33,
-          "voltedge": 149.22,
-          "perfect_foresight": 150.38
+          "one_block": 65.93,
+          "voltedge": 68.14,
+          "perfect_foresight": 68.68
         },
         "2025-04": {
-          "one_block": 151.54,
-          "voltedge": 154.96,
-          "perfect_foresight": 155.91
+          "one_block": 68.77,
+          "voltedge": 70.34,
+          "perfect_foresight": 70.75
         },
         "2025-05": {
-          "one_block": 99.56,
-          "voltedge": 102.36,
-          "perfect_foresight": 103.28
+          "one_block": 45.32,
+          "voltedge": 46.48,
+          "perfect_foresight": 46.93
         },
         "2025-06": {
-          "one_block": 65.92,
-          "voltedge": 68.44,
-          "perfect_foresight": 69.22
+          "one_block": 30.01,
+          "voltedge": 31.01,
+          "perfect_foresight": 31.41
         },
         "2025-07": {
-          "one_block": 39.04,
-          "voltedge": 40.46,
-          "perfect_foresight": 40.91
+          "one_block": 17.89,
+          "voltedge": 18.39,
+          "perfect_foresight": 18.61
         },
         "2025-08": {
-          "one_block": 31.62,
-          "voltedge": 32.89,
-          "perfect_foresight": 33.36
+          "one_block": 14.4,
+          "voltedge": 14.89,
+          "perfect_foresight": 15.11
         },
         "2025-09": {
-          "one_block": 40.93,
-          "voltedge": 42.86,
-          "perfect_foresight": 43.5
+          "one_block": 18.73,
+          "voltedge": 19.5,
+          "perfect_foresight": 19.8
         },
         "2025-10": {
-          "one_block": 75.09,
-          "voltedge": 78.26,
-          "perfect_foresight": 78.75
+          "one_block": 34.23,
+          "voltedge": 35.63,
+          "perfect_foresight": 35.85
         },
         "2025-11": {
-          "one_block": 39.26,
-          "voltedge": 41.56,
-          "perfect_foresight": 42.32
+          "one_block": 17.86,
+          "voltedge": 18.86,
+          "perfect_foresight": 19.19
         },
         "2025-12": {
-          "one_block": 26.03,
-          "voltedge": 27.65,
-          "perfect_foresight": 28.2
+          "one_block": 11.89,
+          "voltedge": 12.59,
+          "perfect_foresight": 12.83
         },
         "2026-01": {
-          "one_block": 39.59,
-          "voltedge": 42.05,
-          "perfect_foresight": 42.63
+          "one_block": 18.1,
+          "voltedge": 19.16,
+          "perfect_foresight": 19.41
         },
         "2026-02": {
-          "one_block": 62.16,
-          "voltedge": 64.82,
-          "perfect_foresight": 65.89
+          "one_block": 28.47,
+          "voltedge": 29.7,
+          "perfect_foresight": 30.15
         },
         "2026-03": {
-          "one_block": 114.92,
-          "voltedge": 118.52,
-          "perfect_foresight": 119.37
+          "one_block": 52.34,
+          "voltedge": 53.95,
+          "perfect_foresight": 54.35
         },
         "2026-04": {
-          "one_block": 208.73,
-          "voltedge": 213.71,
-          "perfect_foresight": 215.57
+          "one_block": 95.33,
+          "voltedge": 97.66,
+          "perfect_foresight": 98.46
         },
         "2026-05": {
-          "one_block": 180.13,
-          "voltedge": 183.05,
-          "perfect_foresight": 184.8
+          "one_block": 81.75,
+          "voltedge": 83.22,
+          "perfect_foresight": 83.87
         },
         "2026-06": {
-          "one_block": 99.24,
-          "voltedge": 102.06,
-          "perfect_foresight": 103.58
+          "one_block": 45.39,
+          "voltedge": 46.69,
+          "perfect_foresight": 47.29
         },
         "2026-07": {
-          "one_block": 31.65,
-          "voltedge": 32.74,
-          "perfect_foresight": 32.95
+          "one_block": 14.37,
+          "voltedge": 14.81,
+          "perfect_foresight": 14.9
         },
         "2026-08": {
-          "one_block": 30.91,
-          "voltedge": 32.15,
-          "perfect_foresight": 32.8
+          "one_block": 14.09,
+          "voltedge": 14.6,
+          "perfect_foresight": 14.9
         },
         "2026-09": {
-          "one_block": 41.79,
-          "voltedge": 43.21,
-          "perfect_foresight": 44.27
+          "one_block": 19.03,
+          "voltedge": 19.6,
+          "perfect_foresight": 20.1
         },
         "2026-10": {
-          "one_block": 40.71,
-          "voltedge": 42.94,
-          "perfect_foresight": 43.77
+          "one_block": 18.59,
+          "voltedge": 19.51,
+          "perfect_foresight": 19.9
         },
         "2026-11": {
-          "one_block": 61.63,
-          "voltedge": 64.87,
-          "perfect_foresight": 65.54
+          "one_block": 28.16,
+          "voltedge": 29.64,
+          "perfect_foresight": 29.91
         }
       },
       "monthly_mean_cost_usd_per_mw": {
         "2023-12": {
-          "run_now": 272.09,
-          "one_block": 151.79,
-          "voltedge": 143.46,
-          "perfect_foresight": 142.32
+          "run_now": 461.15,
+          "one_block": 368.25,
+          "voltedge": 362.13,
+          "perfect_foresight": 361.16
         },
         "2024-01": {
-          "run_now": 393.31,
-          "one_block": 206.58,
-          "voltedge": 194.52,
-          "perfect_foresight": 193.58
+          "run_now": 666.94,
+          "one_block": 522.73,
+          "voltedge": 513.76,
+          "perfect_foresight": 513.07
         },
         "2024-02": {
-          "run_now": 195.99,
-          "one_block": 29.36,
-          "voltedge": 19.44,
-          "perfect_foresight": 18.24
+          "run_now": 330.09,
+          "one_block": 201.34,
+          "voltedge": 193.88,
+          "perfect_foresight": 192.91
         },
         "2024-03": {
-          "run_now": 98.45,
-          "one_block": -144.64,
-          "voltedge": -154.14,
-          "perfect_foresight": -155.1
+          "run_now": 166.95,
+          "one_block": -20.79,
+          "voltedge": -28.18,
+          "perfect_foresight": -28.92
         },
         "2024-04": {
-          "run_now": 60.21,
-          "one_block": -177.74,
-          "voltedge": -184.04,
-          "perfect_foresight": -185.81
+          "run_now": 101.98,
+          "one_block": -81.77,
+          "voltedge": -86.63,
+          "perfect_foresight": -88.01
         },
         "2024-05": {
-          "run_now": 60.22,
-          "one_block": -110.97,
-          "voltedge": -114.87,
-          "perfect_foresight": -116.31
+          "run_now": 101.68,
+          "one_block": -30.55,
+          "voltedge": -33.57,
+          "perfect_foresight": -34.67
         },
         "2024-06": {
-          "run_now": 139.7,
-          "one_block": 27.92,
-          "voltedge": 24.51,
-          "perfect_foresight": 23.07
+          "run_now": 239.13,
+          "one_block": 152.76,
+          "voltedge": 150.11,
+          "perfect_foresight": 149.05
         },
         "2024-07": {
-          "run_now": 280.57,
-          "one_block": 178.19,
-          "voltedge": 174.84,
-          "perfect_foresight": 174.35
+          "run_now": 476.56,
+          "one_block": 397.42,
+          "voltedge": 395.15,
+          "perfect_foresight": 394.76
         },
         "2024-08": {
-          "run_now": 230.62,
-          "one_block": 131.32,
-          "voltedge": 127.73,
-          "perfect_foresight": 127.29
+          "run_now": 389.29,
+          "one_block": 312.55,
+          "voltedge": 309.97,
+          "perfect_foresight": 309.65
         },
         "2024-09": {
-          "run_now": 218.32,
-          "one_block": 91.87,
-          "voltedge": 87.44,
-          "perfect_foresight": 86.65
+          "run_now": 371.21,
+          "one_block": 273.46,
+          "voltedge": 270.18,
+          "perfect_foresight": 269.58
         },
         "2024-10": {
-          "run_now": 224.23,
-          "one_block": 96.84,
-          "voltedge": 91.17,
-          "perfect_foresight": 90.68
+          "run_now": 379.27,
+          "one_block": 280.68,
+          "voltedge": 276.49,
+          "perfect_foresight": 276.13
         },
         "2024-11": {
-          "run_now": 206.02,
-          "one_block": 58.06,
-          "voltedge": 49.62,
-          "perfect_foresight": 49.29
+          "run_now": 349.91,
+          "one_block": 235.47,
+          "voltedge": 229.01,
+          "perfect_foresight": 228.77
         },
         "2024-12": {
-          "run_now": 239.65,
-          "one_block": 144.7,
-          "voltedge": 138.07,
-          "perfect_foresight": 137.32
+          "run_now": 405.55,
+          "one_block": 332.14,
+          "voltedge": 327.2,
+          "perfect_foresight": 326.65
         },
         "2025-01": {
-          "run_now": 248.03,
-          "one_block": 86.4,
-          "voltedge": 76.68,
-          "perfect_foresight": 76.17
+          "run_now": 419.78,
+          "one_block": 294.99,
+          "voltedge": 287.62,
+          "perfect_foresight": 287.2
         },
         "2025-02": {
-          "run_now": 185.41,
-          "one_block": -15.24,
-          "voltedge": -24.51,
-          "perfect_foresight": -25.35
+          "run_now": 313.84,
+          "one_block": 158.73,
+          "voltedge": 151.61,
+          "perfect_foresight": 150.95
         },
         "2025-03": {
-          "run_now": 146.12,
-          "one_block": -64.78,
-          "voltedge": -71.92,
-          "perfect_foresight": -73.61
+          "run_now": 247.2,
+          "one_block": 84.22,
+          "voltedge": 78.75,
+          "perfect_foresight": 77.41
         },
         "2025-04": {
-          "run_now": 106.99,
-          "one_block": -55.15,
-          "voltedge": -58.81,
-          "perfect_foresight": -59.82
+          "run_now": 182.26,
+          "one_block": 56.93,
+          "voltedge": 54.05,
+          "perfect_foresight": 53.32
         },
         "2025-05": {
-          "run_now": 133.96,
-          "one_block": 0.59,
-          "voltedge": -3.16,
-          "perfect_foresight": -4.39
+          "run_now": 227.54,
+          "one_block": 124.42,
+          "voltedge": 121.77,
+          "perfect_foresight": 120.75
         },
         "2025-06": {
-          "run_now": 165.39,
-          "one_block": 56.37,
-          "voltedge": 52.19,
-          "perfect_foresight": 50.9
+          "run_now": 280.95,
+          "one_block": 196.63,
+          "voltedge": 193.82,
+          "perfect_foresight": 192.71
         },
         "2025-07": {
-          "run_now": 213.68,
-          "one_block": 130.26,
-          "voltedge": 127.22,
-          "perfect_foresight": 126.25
+          "run_now": 361.49,
+          "one_block": 296.82,
+          "voltedge": 295.0,
+          "perfect_foresight": 294.23
         },
         "2025-08": {
-          "run_now": 234.95,
-          "one_block": 160.66,
-          "voltedge": 157.68,
-          "perfect_foresight": 156.57
+          "run_now": 398.62,
+          "one_block": 341.21,
+          "voltedge": 339.28,
+          "perfect_foresight": 338.38
         },
         "2025-09": {
-          "run_now": 234.12,
-          "one_block": 138.28,
-          "voltedge": 133.77,
-          "perfect_foresight": 132.28
+          "run_now": 395.82,
+          "one_block": 321.66,
+          "voltedge": 318.61,
+          "perfect_foresight": 317.44
         },
         "2025-10": {
-          "run_now": 186.72,
-          "one_block": 46.5,
-          "voltedge": 40.6,
-          "perfect_foresight": 39.68
+          "run_now": 316.83,
+          "one_block": 208.38,
+          "voltedge": 203.95,
+          "perfect_foresight": 203.24
         },
         "2025-11": {
-          "run_now": 243.55,
-          "one_block": 147.92,
-          "voltedge": 142.33,
-          "perfect_foresight": 140.47
+          "run_now": 413.95,
+          "one_block": 340.02,
+          "voltedge": 335.89,
+          "perfect_foresight": 334.51
         },
         "2025-12": {
-          "run_now": 219.06,
-          "one_block": 162.03,
-          "voltedge": 158.5,
-          "perfect_foresight": 157.28
+          "run_now": 370.45,
+          "one_block": 326.39,
+          "voltedge": 323.8,
+          "perfect_foresight": 322.93
         },
         "2026-01": {
-          "run_now": 204.98,
-          "one_block": 123.82,
-          "voltedge": 118.79,
-          "perfect_foresight": 117.59
+          "run_now": 346.69,
+          "one_block": 283.94,
+          "voltedge": 280.27,
+          "perfect_foresight": 279.4
         },
         "2026-02": {
-          "run_now": 146.41,
-          "one_block": 55.41,
-          "voltedge": 51.51,
-          "perfect_foresight": 49.94
+          "run_now": 246.95,
+          "one_block": 176.64,
+          "voltedge": 173.61,
+          "perfect_foresight": 172.51
         },
         "2026-03": {
-          "run_now": 99.37,
-          "one_block": -14.83,
-          "voltedge": -18.4,
-          "perfect_foresight": -19.24
+          "run_now": 168.67,
+          "one_block": 80.38,
+          "voltedge": 77.67,
+          "perfect_foresight": 76.99
         },
         "2026-04": {
-          "run_now": 52.93,
-          "one_block": -57.55,
-          "voltedge": -60.19,
-          "perfect_foresight": -61.17
+          "run_now": 89.54,
+          "one_block": 4.18,
+          "voltedge": 2.1,
+          "perfect_foresight": 1.38
         },
         "2026-05": {
-          "run_now": 57.72,
-          "one_block": -46.25,
-          "voltedge": -47.94,
-          "perfect_foresight": -48.94
+          "run_now": 98.3,
+          "one_block": 17.94,
+          "voltedge": 16.49,
+          "perfect_foresight": 15.86
         },
         "2026-06": {
-          "run_now": 95.38,
-          "one_block": 0.73,
-          "voltedge": -1.97,
-          "perfect_foresight": -3.41
+          "run_now": 161.4,
+          "one_block": 88.14,
+          "voltedge": 86.04,
+          "perfect_foresight": 85.07
         },
         "2026-07": {
-          "run_now": 226.27,
-          "one_block": 154.66,
-          "voltedge": 152.19,
-          "perfect_foresight": 151.72
+          "run_now": 385.38,
+          "one_block": 330.01,
+          "voltedge": 328.32,
+          "perfect_foresight": 327.95
         },
         "2026-08": {
-          "run_now": 301.92,
-          "one_block": 208.6,
-          "voltedge": 204.86,
-          "perfect_foresight": 202.9
+          "run_now": 511.45,
+          "one_block": 439.38,
+          "voltedge": 436.78,
+          "perfect_foresight": 435.25
         },
         "2026-09": {
-          "run_now": 244.86,
-          "one_block": 142.53,
-          "voltedge": 139.07,
-          "perfect_foresight": 136.45
+          "run_now": 415.44,
+          "one_block": 336.39,
+          "voltedge": 334.02,
+          "perfect_foresight": 331.94
         },
         "2026-10": {
-          "run_now": 280.37,
-          "one_block": 166.24,
-          "voltedge": 159.97,
-          "perfect_foresight": 157.64
+          "run_now": 475.04,
+          "one_block": 386.73,
+          "voltedge": 382.35,
+          "perfect_foresight": 380.5
         },
         "2026-11": {
-          "run_now": 218.01,
-          "one_block": 83.65,
-          "voltedge": 76.59,
-          "perfect_foresight": 75.12
+          "run_now": 369.0,
+          "one_block": 265.08,
+          "voltedge": 259.61,
+          "perfect_foresight": 258.63
         }
       },
       "workday": {
-        "one_block": 48.34,
-        "voltedge": 57.5,
-        "perfect_foresight": 59.27
+        "one_block": 19.46,
+        "voltedge": 23.06,
+        "perfect_foresight": 23.78
       },
       "by_submission_hour": {
         "00": {
-          "one_block": 74.98,
-          "voltedge": 75.14,
-          "perfect_foresight": 75.14
+          "one_block": 38.35,
+          "voltedge": 38.41,
+          "perfect_foresight": 38.41
         },
         "01": {
-          "one_block": 75.27,
-          "voltedge": 75.41,
-          "perfect_foresight": 75.48
+          "one_block": 38.71,
+          "voltedge": 38.76,
+          "perfect_foresight": 38.79
         },
         "02": {
-          "one_block": 74.29,
-          "voltedge": 74.45,
-          "perfect_foresight": 74.54
+          "one_block": 37.61,
+          "voltedge": 37.67,
+          "perfect_foresight": 37.71
         },
         "03": {
-          "one_block": 71.89,
-          "voltedge": 72.07,
-          "perfect_foresight": 72.22
+          "one_block": 34.68,
+          "voltedge": 34.74,
+          "perfect_foresight": 34.81
         },
         "04": {
-          "one_block": 67.8,
-          "voltedge": 68.06,
-          "perfect_foresight": 68.26
+          "one_block": 30.48,
+          "voltedge": 30.54,
+          "perfect_foresight": 30.63
         },
         "05": {
-          "one_block": 62.01,
-          "voltedge": 62.3,
-          "perfect_foresight": 62.59
+          "one_block": 25.38,
+          "voltedge": 25.47,
+          "perfect_foresight": 25.59
         },
         "06": {
-          "one_block": 52.48,
-          "voltedge": 52.85,
-          "perfect_foresight": 53.26
+          "one_block": 18.79,
+          "voltedge": 18.89,
+          "perfect_foresight": 19.04
         },
         "07": {
-          "one_block": 34.77,
-          "voltedge": 35.28,
-          "perfect_foresight": 35.87
+          "one_block": 10.07,
+          "voltedge": 10.17,
+          "perfect_foresight": 10.35
         },
         "08": {
-          "one_block": 12.79,
-          "voltedge": 13.55,
-          "perfect_foresight": 15.03
+          "one_block": 2.97,
+          "voltedge": 3.1,
+          "perfect_foresight": 3.41
         },
         "09": {
-          "one_block": 2.55,
-          "voltedge": 4.27,
-          "perfect_foresight": 9.73
+          "one_block": 0.55,
+          "voltedge": 0.77,
+          "perfect_foresight": 1.92
         },
         "10": {
-          "one_block": 1.12,
-          "voltedge": 10.81,
-          "perfect_foresight": 19.6
+          "one_block": 0.25,
+          "voltedge": 2.19,
+          "perfect_foresight": 4.25
         },
         "11": {
-          "one_block": 1.23,
-          "voltedge": 27.18,
-          "perfect_foresight": 35.91
+          "one_block": 0.31,
+          "voltedge": 7.05,
+          "perfect_foresight": 9.4
         },
         "12": {
-          "one_block": 7.49,
-          "voltedge": 44.69,
-          "perfect_foresight": 51.63
+          "one_block": 2.44,
+          "voltedge": 14.42,
+          "perfect_foresight": 16.65
         },
         "13": {
-          "one_block": 44.37,
-          "voltedge": 64.33,
-          "perfect_foresight": 64.33
+          "one_block": 17.43,
+          "voltedge": 25.39,
+          "perfect_foresight": 25.39
         },
         "14": {
-          "one_block": 65.71,
-          "voltedge": 72.28,
-          "perfect_foresight": 72.28
+          "one_block": 30.17,
+          "voltedge": 33.21,
+          "perfect_foresight": 33.21
         },
         "15": {
-          "one_block": 74.14,
-          "voltedge": 76.16,
-          "perfect_foresight": 76.16
+          "one_block": 37.56,
+          "voltedge": 38.55,
+          "perfect_foresight": 38.55
         },
         "16": {
-          "one_block": 77.48,
-          "voltedge": 78.17,
-          "perfect_foresight": 78.17
+          "one_block": 41.67,
+          "voltedge": 42.01,
+          "perfect_foresight": 42.01
         },
         "17": {
-          "one_block": 78.98,
-          "voltedge": 79.18,
-          "perfect_foresight": 79.18
+          "one_block": 43.79,
+          "voltedge": 43.88,
+          "perfect_foresight": 43.88
         },
         "18": {
-          "one_block": 79.34,
-          "voltedge": 79.48,
-          "perfect_foresight": 79.48
+          "one_block": 44.38,
+          "voltedge": 44.43,
+          "perfect_foresight": 44.43
         },
         "19": {
-          "one_block": 78.72,
-          "voltedge": 78.86,
-          "perfect_foresight": 78.86
+          "one_block": 43.47,
+          "voltedge": 43.53,
+          "perfect_foresight": 43.53
         },
         "20": {
-          "one_block": 77.54,
-          "voltedge": 77.69,
-          "perfect_foresight": 77.69
+          "one_block": 41.78,
+          "voltedge": 41.84,
+          "perfect_foresight": 41.84
         },
         "21": {
-          "one_block": 76.53,
-          "voltedge": 76.68,
-          "perfect_foresight": 76.68
+          "one_block": 40.39,
+          "voltedge": 40.45,
+          "perfect_foresight": 40.45
         },
         "22": {
-          "one_block": 75.62,
-          "voltedge": 75.78,
-          "perfect_foresight": 75.78
+          "one_block": 39.19,
+          "voltedge": 39.25,
+          "perfect_foresight": 39.25
         },
         "23": {
-          "one_block": 75.05,
-          "voltedge": 75.21,
-          "perfect_foresight": 75.21
+          "one_block": 38.45,
+          "voltedge": 38.51,
+          "perfect_foresight": 38.51
         }
       },
-      "late_publication_savings_pct": 68.68
+      "late_publication_savings_pct": 31.28
     },
     {
       "job_hours": 8,
       "jobs": 26257,
       "mean_cost_usd_per_mw": {
-        "run_now": 254.7,
-        "one_block": 107.8,
-        "voltedge": 91.93,
-        "perfect_foresight": 91.05
+        "run_now": 372.8,
+        "one_block": 259.58,
+        "voltedge": 247.65,
+        "perfect_foresight": 246.98
       },
       "savings_pct": {
-        "one_block": 57.68,
-        "voltedge": 63.91,
-        "perfect_foresight": 64.25
+        "one_block": 30.37,
+        "voltedge": 33.57,
+        "perfect_foresight": 33.75
       },
       "jobs_costlier_than_run_now_pct": {
-        "one_block": 0.98,
-        "voltedge": 1.34,
+        "one_block": 0.96,
+        "voltedge": 1.36,
         "perfect_foresight": 0.0
       },
-      "mean_pauses": 0.477,
-      "break_even_usd_per_mw_per_pause": 33.24,
+      "mean_pauses": 0.42,
+      "mean_savings_usd_per_mw": 125.15,
       "by_year": {
         "2023-12 to 2024-11": {
-          "one_block": 66.07,
-          "voltedge": 73.24,
-          "perfect_foresight": 73.57
+          "one_block": 34.79,
+          "voltedge": 38.47,
+          "perfect_foresight": 38.64
         },
         "2024-12 to 2025-11": {
-          "one_block": 57.94,
-          "voltedge": 64.36,
-          "perfect_foresight": 64.62
+          "one_block": 30.5,
+          "voltedge": 33.81,
+          "perfect_foresight": 33.95
         },
         "2025-12 to 2026-11": {
-          "one_block": 48.07,
-          "voltedge": 53.05,
-          "perfect_foresight": 53.52
+          "one_block": 25.32,
+          "voltedge": 27.87,
+          "perfect_foresight": 28.11
         }
       },
       "by_month": {
         "2023-12": {
-          "one_block": 33.74,
-          "voltedge": 38.81,
-          "perfect_foresight": 39.26
+          "one_block": 17.74,
+          "voltedge": 20.26,
+          "perfect_foresight": 20.48
         },
         "2024-01": {
-          "one_block": 36.71,
-          "voltedge": 41.99,
-          "perfect_foresight": 42.53
+          "one_block": 19.28,
+          "voltedge": 21.95,
+          "perfect_foresight": 22.24
         },
         "2024-02": {
-          "one_block": 70.62,
-          "voltedge": 80.53,
-          "perfect_foresight": 80.84
+          "one_block": 37.36,
+          "voltedge": 42.49,
+          "perfect_foresight": 42.64
         },
         "2024-03": {
-          "one_block": 211.33,
-          "voltedge": 235.45,
-          "perfect_foresight": 235.63
+          "one_block": 111.28,
+          "voltedge": 123.98,
+          "perfect_foresight": 124.08
         },
         "2024-04": {
-          "one_block": 354.21,
-          "voltedge": 388.62,
-          "perfect_foresight": 389.93
+          "one_block": 186.67,
+          "voltedge": 204.85,
+          "perfect_foresight": 205.54
         },
         "2024-05": {
-          "one_block": 260.25,
-          "voltedge": 282.04,
-          "perfect_foresight": 283.23
+          "one_block": 137.54,
+          "voltedge": 149.09,
+          "perfect_foresight": 149.71
         },
         "2024-06": {
-          "one_block": 71.86,
-          "voltedge": 78.08,
-          "perfect_foresight": 78.35
+          "one_block": 37.55,
+          "voltedge": 40.72,
+          "perfect_foresight": 40.91
         },
         "2024-07": {
-          "one_block": 32.96,
-          "voltedge": 35.0,
-          "perfect_foresight": 35.19
+          "one_block": 17.35,
+          "voltedge": 18.31,
+          "perfect_foresight": 18.39
         },
         "2024-08": {
-          "one_block": 38.0,
-          "voltedge": 40.63,
-          "perfect_foresight": 40.8
+          "one_block": 20.09,
+          "voltedge": 21.4,
+          "perfect_foresight": 21.48
         },
         "2024-09": {
-          "one_block": 51.61,
-          "voltedge": 56.39,
-          "perfect_foresight": 56.49
+          "one_block": 27.14,
+          "voltedge": 29.55,
+          "perfect_foresight": 29.61
         },
         "2024-10": {
-          "one_block": 48.44,
-          "voltedge": 54.19,
-          "perfect_foresight": 54.23
+          "one_block": 25.53,
+          "voltedge": 28.48,
+          "perfect_foresight": 28.5
         },
         "2024-11": {
-          "one_block": 58.45,
-          "voltedge": 66.13,
-          "perfect_foresight": 66.35
+          "one_block": 30.75,
+          "voltedge": 34.65,
+          "perfect_foresight": 34.76
         },
         "2024-12": {
-          "one_block": 30.89,
-          "voltedge": 35.3,
-          "perfect_foresight": 35.6
+          "one_block": 16.26,
+          "voltedge": 18.44,
+          "perfect_foresight": 18.58
         },
         "2025-01": {
-          "one_block": 52.21,
-          "voltedge": 59.13,
-          "perfect_foresight": 59.26
+          "one_block": 27.46,
+          "voltedge": 31.03,
+          "perfect_foresight": 31.09
         },
         "2025-02": {
-          "one_block": 91.73,
-          "voltedge": 103.69,
-          "perfect_foresight": 103.86
+          "one_block": 48.3,
+          "voltedge": 54.51,
+          "perfect_foresight": 54.62
         },
         "2025-03": {
-          "one_block": 125.52,
-          "voltedge": 138.87,
-          "perfect_foresight": 139.37
+          "one_block": 66.2,
+          "voltedge": 73.22,
+          "perfect_foresight": 73.48
         },
         "2025-04": {
-          "one_block": 138.45,
-          "voltedge": 151.34,
-          "perfect_foresight": 151.68
+          "one_block": 72.7,
+          "voltedge": 79.49,
+          "perfect_foresight": 79.65
         },
         "2025-05": {
-          "one_block": 92.02,
-          "voltedge": 99.63,
-          "perfect_foresight": 100.03
+          "one_block": 48.43,
+          "voltedge": 52.42,
+          "perfect_foresight": 52.62
         },
         "2025-06": {
-          "one_block": 60.87,
-          "voltedge": 66.01,
-          "perfect_foresight": 66.29
+          "one_block": 32.05,
+          "voltedge": 34.72,
+          "perfect_foresight": 34.86
         },
         "2025-07": {
-          "one_block": 35.62,
-          "voltedge": 38.72,
-          "perfect_foresight": 38.91
+          "one_block": 18.8,
+          "voltedge": 20.39,
+          "perfect_foresight": 20.48
         },
         "2025-08": {
-          "one_block": 28.25,
-          "voltedge": 30.98,
-          "perfect_foresight": 31.18
+          "one_block": 14.87,
+          "voltedge": 16.19,
+          "perfect_foresight": 16.31
         },
         "2025-09": {
-          "one_block": 36.57,
-          "voltedge": 40.74,
-          "perfect_foresight": 41.03
+          "one_block": 19.3,
+          "voltedge": 21.4,
+          "perfect_foresight": 21.56
         },
         "2025-10": {
-          "one_block": 66.36,
-          "voltedge": 74.41,
-          "perfect_foresight": 74.59
+          "one_block": 34.88,
+          "voltedge": 39.07,
+          "perfect_foresight": 39.17
         },
         "2025-11": {
-          "one_block": 32.59,
-          "voltedge": 37.22,
-          "perfect_foresight": 37.56
+          "one_block": 17.09,
+          "voltedge": 19.4,
+          "perfect_foresight": 19.58
         },
         "2025-12": {
-          "one_block": 20.88,
-          "voltedge": 24.06,
-          "perfect_foresight": 24.53
+          "one_block": 10.99,
+          "voltedge": 12.51,
+          "perfect_foresight": 12.75
         },
         "2026-01": {
-          "one_block": 32.89,
-          "voltedge": 37.91,
-          "perfect_foresight": 38.33
+          "one_block": 17.31,
+          "voltedge": 19.86,
+          "perfect_foresight": 20.05
         },
         "2026-02": {
-          "one_block": 54.15,
-          "voltedge": 60.92,
-          "perfect_foresight": 61.12
+          "one_block": 28.59,
+          "voltedge": 32.1,
+          "perfect_foresight": 32.2
         },
         "2026-03": {
-          "one_block": 103.12,
-          "voltedge": 114.7,
-          "perfect_foresight": 115.1
+          "one_block": 54.28,
+          "voltedge": 60.36,
+          "perfect_foresight": 60.56
         },
         "2026-04": {
-          "one_block": 191.95,
-          "voltedge": 209.05,
-          "perfect_foresight": 209.87
+          "one_block": 101.3,
+          "voltedge": 110.3,
+          "perfect_foresight": 110.78
         },
         "2026-05": {
-          "one_block": 167.71,
-          "voltedge": 180.09,
-          "perfect_foresight": 180.8
+          "one_block": 88.1,
+          "voltedge": 94.61,
+          "perfect_foresight": 95.01
         },
         "2026-06": {
-          "one_block": 92.32,
-          "voltedge": 99.48,
-          "perfect_foresight": 100.12
+          "one_block": 48.72,
+          "voltedge": 52.43,
+          "perfect_foresight": 52.81
         },
         "2026-07": {
-          "one_block": 28.71,
-          "voltedge": 31.0,
-          "perfect_foresight": 31.07
+          "one_block": 15.07,
+          "voltedge": 16.19,
+          "perfect_foresight": 16.24
         },
         "2026-08": {
-          "one_block": 27.45,
-          "voltedge": 29.6,
-          "perfect_foresight": 30.27
+          "one_block": 14.46,
+          "voltedge": 15.54,
+          "perfect_foresight": 15.86
         },
         "2026-09": {
-          "one_block": 37.56,
-          "voltedge": 41.35,
-          "perfect_foresight": 41.92
+          "one_block": 19.76,
+          "voltedge": 21.69,
+          "perfect_foresight": 21.99
         },
         "2026-10": {
-          "one_block": 36.11,
-          "voltedge": 39.94,
-          "perfect_foresight": 40.55
+          "one_block": 19.02,
+          "voltedge": 20.96,
+          "perfect_foresight": 21.28
         },
         "2026-11": {
-          "one_block": 52.49,
-          "voltedge": 58.99,
-          "perfect_foresight": 59.24
+          "one_block": 27.63,
+          "voltedge": 31.05,
+          "perfect_foresight": 31.16
         }
       },
       "monthly_mean_cost_usd_per_mw": {
         "2023-12": {
-          "run_now": 362.72,
-          "one_block": 240.33,
-          "voltedge": 221.96,
-          "perfect_foresight": 220.33
+          "run_now": 530.93,
+          "one_block": 436.76,
+          "voltedge": 423.37,
+          "perfect_foresight": 422.21
         },
         "2024-01": {
-          "run_now": 524.37,
-          "one_block": 331.89,
-          "voltedge": 304.19,
-          "perfect_foresight": 301.35
+          "run_now": 767.85,
+          "one_block": 619.8,
+          "voltedge": 599.27,
+          "perfect_foresight": 597.09
         },
         "2024-02": {
-          "run_now": 261.25,
-          "one_block": 76.77,
-          "voltedge": 50.87,
-          "perfect_foresight": 50.06
+          "run_now": 380.34,
+          "one_block": 238.24,
+          "voltedge": 218.74,
+          "perfect_foresight": 218.18
         },
         "2024-03": {
-          "run_now": 131.35,
-          "one_block": -146.23,
-          "voltedge": -177.92,
-          "perfect_foresight": -178.16
+          "run_now": 192.28,
+          "one_block": -21.68,
+          "voltedge": -46.11,
+          "perfect_foresight": -46.29
         },
         "2024-04": {
-          "run_now": 80.22,
-          "one_block": -203.94,
-          "voltedge": -231.54,
-          "perfect_foresight": -232.59
+          "run_now": 117.39,
+          "one_block": -101.74,
+          "voltedge": -123.09,
+          "perfect_foresight": -123.9
         },
         "2024-05": {
-          "run_now": 80.17,
-          "one_block": -128.47,
-          "voltedge": -145.95,
-          "perfect_foresight": -146.9
+          "run_now": 117.05,
+          "one_block": -43.94,
+          "voltedge": -57.46,
+          "perfect_foresight": -58.19
         },
         "2024-06": {
-          "run_now": 186.39,
-          "one_block": 52.45,
-          "voltedge": 40.86,
-          "perfect_foresight": 40.36
+          "run_now": 275.09,
+          "one_block": 171.8,
+          "voltedge": 163.07,
+          "perfect_foresight": 162.56
         },
         "2024-07": {
-          "run_now": 374.19,
-          "one_block": 250.87,
-          "voltedge": 243.23,
-          "perfect_foresight": 242.51
+          "run_now": 548.65,
+          "one_block": 453.48,
+          "voltedge": 448.21,
+          "perfect_foresight": 447.72
         },
         "2024-08": {
-          "run_now": 307.38,
-          "one_block": 190.58,
-          "voltedge": 182.51,
-          "perfect_foresight": 181.98
+          "run_now": 448.4,
+          "one_block": 358.3,
+          "voltedge": 352.45,
+          "perfect_foresight": 352.09
         },
         "2024-09": {
-          "run_now": 291.23,
-          "one_block": 140.92,
-          "voltedge": 126.99,
-          "perfect_foresight": 126.73
+          "run_now": 427.35,
+          "one_block": 311.39,
+          "voltedge": 301.05,
+          "perfect_foresight": 300.82
         },
         "2024-10": {
-          "run_now": 298.94,
-          "one_block": 154.12,
-          "voltedge": 136.95,
-          "perfect_foresight": 136.82
+          "run_now": 436.79,
+          "one_block": 325.28,
+          "voltedge": 312.38,
+          "perfect_foresight": 312.3
         },
         "2024-11": {
-          "run_now": 274.83,
-          "one_block": 114.18,
-          "voltedge": 93.1,
-          "perfect_foresight": 92.48
+          "run_now": 402.9,
+          "one_block": 279.0,
+          "voltedge": 263.31,
+          "perfect_foresight": 262.86
         },
         "2024-12": {
-          "run_now": 319.38,
-          "one_block": 220.73,
-          "voltedge": 206.64,
-          "perfect_foresight": 205.67
+          "run_now": 466.93,
+          "one_block": 391.03,
+          "voltedge": 380.84,
+          "perfect_foresight": 380.16
         },
         "2025-01": {
-          "run_now": 330.68,
-          "one_block": 158.05,
-          "voltedge": 135.15,
-          "perfect_foresight": 134.72
+          "run_now": 483.42,
+          "one_block": 350.67,
+          "voltedge": 333.44,
+          "perfect_foresight": 333.11
         },
         "2025-02": {
-          "run_now": 247.26,
-          "one_block": 20.44,
-          "voltedge": -9.12,
-          "perfect_foresight": -9.56
+          "run_now": 361.46,
+          "one_block": 186.89,
+          "voltedge": 164.41,
+          "perfect_foresight": 164.04
         },
         "2025-03": {
-          "run_now": 194.66,
-          "one_block": -49.67,
-          "voltedge": -75.66,
-          "perfect_foresight": -76.64
+          "run_now": 284.57,
+          "one_block": 96.19,
+          "voltedge": 76.2,
+          "perfect_foresight": 75.46
         },
         "2025-04": {
-          "run_now": 142.77,
-          "one_block": -54.9,
-          "voltedge": -73.29,
-          "perfect_foresight": -73.78
+          "run_now": 209.81,
+          "one_block": 57.29,
+          "voltedge": 43.02,
+          "perfect_foresight": 42.69
         },
         "2025-05": {
-          "run_now": 178.59,
-          "one_block": 14.25,
-          "voltedge": 0.67,
-          "perfect_foresight": -0.05
+          "run_now": 261.91,
+          "one_block": 135.06,
+          "voltedge": 124.62,
+          "perfect_foresight": 124.08
         },
         "2025-06": {
-          "run_now": 220.65,
-          "one_block": 86.33,
-          "voltedge": 75.0,
-          "perfect_foresight": 74.38
+          "run_now": 323.51,
+          "one_block": 219.82,
+          "voltedge": 211.2,
+          "perfect_foresight": 210.74
         },
         "2025-07": {
-          "run_now": 284.84,
-          "one_block": 183.37,
-          "voltedge": 174.54,
-          "perfect_foresight": 174.01
+          "run_now": 416.28,
+          "one_block": 338.02,
+          "voltedge": 331.41,
+          "perfect_foresight": 331.02
         },
         "2025-08": {
-          "run_now": 313.26,
-          "one_block": 224.75,
-          "voltedge": 216.21,
-          "perfect_foresight": 215.59
+          "run_now": 458.92,
+          "one_block": 390.67,
+          "voltedge": 384.6,
+          "perfect_foresight": 384.08
         },
         "2025-09": {
-          "run_now": 312.12,
-          "one_block": 197.99,
-          "voltedge": 184.98,
-          "perfect_foresight": 184.06
+          "run_now": 455.88,
+          "one_block": 367.91,
+          "voltedge": 358.31,
+          "perfect_foresight": 357.57
         },
         "2025-10": {
-          "run_now": 249.06,
-          "one_block": 83.77,
-          "voltedge": 63.74,
-          "perfect_foresight": 63.29
+          "run_now": 364.83,
+          "one_block": 237.56,
+          "voltedge": 222.28,
+          "perfect_foresight": 221.93
         },
         "2025-11": {
-          "run_now": 324.83,
-          "one_block": 218.96,
-          "voltedge": 203.93,
-          "perfect_foresight": 202.82
+          "run_now": 476.54,
+          "one_block": 395.09,
+          "voltedge": 384.09,
+          "perfect_foresight": 383.23
         },
         "2025-12": {
-          "run_now": 291.86,
-          "one_block": 230.94,
-          "voltedge": 221.64,
-          "perfect_foresight": 220.27
+          "run_now": 426.51,
+          "one_block": 379.62,
+          "voltedge": 373.14,
+          "perfect_foresight": 372.13
         },
         "2026-01": {
-          "run_now": 273.28,
-          "one_block": 183.4,
-          "voltedge": 169.68,
-          "perfect_foresight": 168.53
+          "run_now": 399.28,
+          "one_block": 330.18,
+          "voltedge": 320.0,
+          "perfect_foresight": 319.21
         },
         "2026-02": {
-          "run_now": 195.09,
-          "one_block": 89.46,
-          "voltedge": 76.25,
-          "perfect_foresight": 75.85
+          "run_now": 284.44,
+          "one_block": 203.12,
+          "voltedge": 193.14,
+          "perfect_foresight": 192.85
         },
         "2026-03": {
-          "run_now": 132.53,
-          "one_block": -4.14,
-          "voltedge": -19.49,
-          "perfect_foresight": -20.01
+          "run_now": 194.21,
+          "one_block": 88.78,
+          "voltedge": 76.98,
+          "perfect_foresight": 76.6
         },
         "2026-04": {
-          "run_now": 70.51,
-          "one_block": -64.83,
-          "voltedge": -76.89,
-          "perfect_foresight": -77.47
+          "run_now": 103.08,
+          "one_block": -1.34,
+          "voltedge": -10.61,
+          "perfect_foresight": -11.11
         },
         "2026-05": {
-          "run_now": 77.04,
-          "one_block": -52.16,
-          "voltedge": -61.7,
-          "perfect_foresight": -62.25
+          "run_now": 113.18,
+          "one_block": 13.46,
+          "voltedge": 6.1,
+          "perfect_foresight": 5.65
         },
         "2026-06": {
-          "run_now": 127.07,
-          "one_block": 9.76,
-          "voltedge": 0.66,
-          "perfect_foresight": -0.15
+          "run_now": 185.8,
+          "one_block": 95.27,
+          "voltedge": 88.38,
+          "perfect_foresight": 87.68
         },
         "2026-07": {
-          "run_now": 301.96,
-          "one_block": 215.27,
-          "voltedge": 208.36,
-          "perfect_foresight": 208.15
+          "run_now": 443.66,
+          "one_block": 376.8,
+          "voltedge": 371.84,
+          "perfect_foresight": 371.62
         },
         "2026-08": {
-          "run_now": 402.57,
-          "one_block": 292.06,
-          "voltedge": 283.4,
-          "perfect_foresight": 280.72
+          "run_now": 588.94,
+          "one_block": 503.77,
+          "voltedge": 497.42,
+          "perfect_foresight": 495.56
         },
         "2026-09": {
-          "run_now": 326.59,
-          "one_block": 203.94,
-          "voltedge": 191.54,
-          "perfect_foresight": 189.69
+          "run_now": 478.37,
+          "one_block": 383.85,
+          "voltedge": 374.63,
+          "perfect_foresight": 373.18
         },
         "2026-10": {
-          "run_now": 373.74,
-          "one_block": 238.79,
-          "voltedge": 224.47,
-          "perfect_foresight": 222.18
+          "run_now": 546.93,
+          "one_block": 442.91,
+          "voltedge": 432.27,
+          "perfect_foresight": 430.52
         },
         "2026-11": {
-          "run_now": 290.61,
-          "one_block": 138.06,
-          "voltedge": 119.16,
-          "perfect_foresight": 118.44
+          "run_now": 424.9,
+          "one_block": 307.48,
+          "voltedge": 292.98,
+          "perfect_foresight": 292.5
         }
       },
       "workday": {
-        "one_block": 39.97,
-        "voltedge": 57.89,
-        "perfect_foresight": 58.62
+        "one_block": 20.38,
+        "voltedge": 29.39,
+        "perfect_foresight": 29.77
       },
       "by_submission_hour": {
         "00": {
-          "one_block": 70.55,
-          "voltedge": 70.81,
-          "perfect_foresight": 70.81
+          "one_block": 40.85,
+          "voltedge": 40.97,
+          "perfect_foresight": 40.97
         },
         "01": {
-          "one_block": 68.1,
-          "voltedge": 68.36,
-          "perfect_foresight": 68.46
+          "one_block": 38.09,
+          "voltedge": 38.2,
+          "perfect_foresight": 38.25
         },
         "02": {
-          "one_block": 64.4,
-          "voltedge": 64.71,
-          "perfect_foresight": 64.88
+          "one_block": 34.37,
+          "voltedge": 34.49,
+          "perfect_foresight": 34.58
         },
         "03": {
-          "one_block": 60.42,
-          "voltedge": 60.74,
-          "perfect_foresight": 61.01
+          "one_block": 30.56,
+          "voltedge": 30.67,
+          "perfect_foresight": 30.81
         },
         "04": {
-          "one_block": 55.07,
-          "voltedge": 55.44,
-          "perfect_foresight": 55.8
+          "one_block": 26.12,
+          "voltedge": 26.26,
+          "perfect_foresight": 26.41
         },
         "05": {
-          "one_block": 47.72,
-          "voltedge": 48.13,
-          "perfect_foresight": 48.59
+          "one_block": 20.87,
+          "voltedge": 21.02,
+          "perfect_foresight": 21.2
         },
         "06": {
-          "one_block": 36.2,
-          "voltedge": 36.66,
-          "perfect_foresight": 37.27
+          "one_block": 14.13,
+          "voltedge": 14.28,
+          "perfect_foresight": 14.49
         },
         "07": {
-          "one_block": 17.29,
-          "voltedge": 17.94,
-          "perfect_foresight": 18.79
+          "one_block": 5.71,
+          "voltedge": 5.88,
+          "perfect_foresight": 6.15
         },
         "08": {
-          "one_block": 2.65,
-          "voltedge": 4.28,
-          "perfect_foresight": 6.0
+          "one_block": 0.78,
+          "voltedge": 1.11,
+          "perfect_foresight": 1.64
         },
         "09": {
-          "one_block": 1.08,
-          "voltedge": 12.26,
-          "perfect_foresight": 15.22
+          "one_block": 0.34,
+          "voltedge": 3.51,
+          "perfect_foresight": 4.48
         },
         "10": {
-          "one_block": 1.99,
-          "voltedge": 29.18,
-          "perfect_foresight": 31.95
+          "one_block": 0.71,
+          "voltedge": 10.33,
+          "perfect_foresight": 11.34
         },
         "11": {
-          "one_block": 5.34,
-          "voltedge": 45.19,
-          "perfect_foresight": 47.47
+          "one_block": 2.32,
+          "voltedge": 19.04,
+          "perfect_foresight": 19.99
         },
         "12": {
-          "one_block": 12.63,
-          "voltedge": 56.36,
-          "perfect_foresight": 58.24
+          "one_block": 6.03,
+          "voltedge": 27.06,
+          "perfect_foresight": 27.95
         },
         "13": {
-          "one_block": 33.94,
-          "voltedge": 64.78,
-          "perfect_foresight": 64.78
+          "one_block": 17.77,
+          "voltedge": 33.92,
+          "perfect_foresight": 33.92
         },
         "14": {
-          "one_block": 51.2,
-          "voltedge": 69.3,
-          "perfect_foresight": 69.3
+          "one_block": 28.6,
+          "voltedge": 38.71,
+          "perfect_foresight": 38.71
         },
         "15": {
-          "one_block": 65.98,
-          "voltedge": 72.43,
-          "perfect_foresight": 72.43
+          "one_block": 38.67,
+          "voltedge": 42.44,
+          "perfect_foresight": 42.44
         },
         "16": {
-          "one_block": 73.15,
-          "voltedge": 74.33,
-          "perfect_foresight": 74.33
+          "one_block": 44.3,
+          "voltedge": 44.99,
+          "perfect_foresight": 44.99
         },
         "17": {
-          "one_block": 74.78,
-          "voltedge": 75.07,
-          "perfect_foresight": 75.07
+          "one_block": 46.06,
+          "voltedge": 46.21,
+          "perfect_foresight": 46.21
         },
         "18": {
-          "one_block": 74.95,
-          "voltedge": 75.17,
-          "perfect_foresight": 75.17
+          "one_block": 46.32,
+          "voltedge": 46.42,
+          "perfect_foresight": 46.42
         },
         "19": {
-          "one_block": 74.18,
-          "voltedge": 74.4,
-          "perfect_foresight": 74.4
+          "one_block": 45.33,
+          "voltedge": 45.43,
+          "perfect_foresight": 45.43
         },
         "20": {
-          "one_block": 72.95,
-          "voltedge": 73.18,
-          "perfect_foresight": 73.18
+          "one_block": 43.75,
+          "voltedge": 43.86,
+          "perfect_foresight": 43.86
         },
         "21": {
-          "one_block": 72.04,
-          "voltedge": 72.28,
-          "perfect_foresight": 72.28
+          "one_block": 42.63,
+          "voltedge": 42.73,
+          "perfect_foresight": 42.73
         },
         "22": {
-          "one_block": 71.54,
-          "voltedge": 71.78,
-          "perfect_foresight": 71.78
+          "one_block": 42.01,
+          "voltedge": 42.12,
+          "perfect_foresight": 42.12
         },
         "23": {
-          "one_block": 71.47,
-          "voltedge": 71.72,
-          "perfect_foresight": 71.72
+          "one_block": 41.93,
+          "voltedge": 42.04,
+          "perfect_foresight": 42.04
         }
       },
-      "late_publication_savings_pct": 63.7
+      "late_publication_savings_pct": 33.47
     },
     {
       "job_hours": 12,
       "jobs": 26257,
       "mean_cost_usd_per_mw": {
-        "run_now": 382.04,
-        "one_block": 256.01,
-        "voltedge": 218.01,
-        "perfect_foresight": 215.92
+        "run_now": 470.85,
+        "one_block": 373.88,
+        "voltedge": 346.0,
+        "perfect_foresight": 344.39
       },
       "savings_pct": {
-        "one_block": 32.99,
-        "voltedge": 42.93,
-        "perfect_foresight": 43.48
+        "one_block": 20.6,
+        "voltedge": 26.52,
+        "perfect_foresight": 26.86
       },
       "jobs_costlier_than_run_now_pct": {
-        "one_block": 1.3,
-        "voltedge": 2.0,
+        "one_block": 1.29,
+        "voltedge": 2.31,
         "perfect_foresight": 0.0
       },
-      "mean_pauses": 1.398,
-      "break_even_usd_per_mw_per_pause": 27.18,
+      "mean_pauses": 1.157,
+      "mean_savings_usd_per_mw": 124.85,
       "by_year": {
         "2023-12 to 2024-11": {
-          "one_block": 37.88,
-          "voltedge": 49.26,
-          "perfect_foresight": 49.8
+          "one_block": 23.66,
+          "voltedge": 30.44,
+          "perfect_foresight": 30.8
         },
         "2024-12 to 2025-11": {
-          "one_block": 32.29,
-          "voltedge": 42.28,
-          "perfect_foresight": 42.75
+          "one_block": 20.15,
+          "voltedge": 26.11,
+          "perfect_foresight": 26.39
         },
         "2025-12 to 2026-11": {
-          "one_block": 28.32,
-          "voltedge": 36.62,
-          "perfect_foresight": 37.26
+          "one_block": 17.68,
+          "voltedge": 22.6,
+          "perfect_foresight": 22.99
         }
       },
       "by_month": {
         "2023-12": {
-          "one_block": 17.3,
-          "voltedge": 24.8,
-          "perfect_foresight": 25.18
+          "one_block": 10.81,
+          "voltedge": 15.22,
+          "perfect_foresight": 15.43
         },
         "2024-01": {
-          "one_block": 17.68,
-          "voltedge": 26.16,
-          "perfect_foresight": 27.39
+          "one_block": 11.13,
+          "voltedge": 15.92,
+          "perfect_foresight": 16.8
         },
         "2024-02": {
-          "one_block": 35.06,
-          "voltedge": 47.73,
-          "perfect_foresight": 48.17
+          "one_block": 21.96,
+          "voltedge": 29.54,
+          "perfect_foresight": 29.84
         },
         "2024-03": {
-          "one_block": 110.06,
-          "voltedge": 142.8,
-          "perfect_foresight": 143.66
+          "one_block": 68.71,
+          "voltedge": 88.62,
+          "perfect_foresight": 89.17
         },
         "2024-04": {
-          "one_block": 207.05,
-          "voltedge": 266.79,
-          "perfect_foresight": 267.73
+          "one_block": 129.02,
+          "voltedge": 165.6,
+          "perfect_foresight": 166.17
         },
         "2024-05": {
-          "one_block": 163.85,
-          "voltedge": 210.65,
-          "perfect_foresight": 211.41
+          "one_block": 102.37,
+          "voltedge": 131.22,
+          "perfect_foresight": 131.71
         },
         "2024-06": {
-          "one_block": 44.87,
-          "voltedge": 57.08,
-          "perfect_foresight": 57.37
+          "one_block": 27.85,
+          "voltedge": 35.26,
+          "perfect_foresight": 35.43
         },
         "2024-07": {
-          "one_block": 25.32,
-          "voltedge": 29.55,
-          "perfect_foresight": 29.78
+          "one_block": 15.81,
+          "voltedge": 18.29,
+          "perfect_foresight": 18.42
         },
         "2024-08": {
-          "one_block": 26.32,
-          "voltedge": 31.55,
-          "perfect_foresight": 31.79
+          "one_block": 16.48,
+          "voltedge": 19.56,
+          "perfect_foresight": 19.71
         },
         "2024-09": {
-          "one_block": 33.04,
-          "voltedge": 40.59,
-          "perfect_foresight": 40.93
+          "one_block": 20.61,
+          "voltedge": 25.07,
+          "perfect_foresight": 25.3
         },
         "2024-10": {
-          "one_block": 25.95,
-          "voltedge": 34.72,
-          "perfect_foresight": 35.11
+          "one_block": 16.25,
+          "voltedge": 21.39,
+          "perfect_foresight": 21.65
         },
         "2024-11": {
-          "one_block": 29.56,
-          "voltedge": 38.94,
-          "perfect_foresight": 39.47
+          "one_block": 18.43,
+          "voltedge": 23.94,
+          "perfect_foresight": 24.26
         },
         "2024-12": {
-          "one_block": 15.12,
-          "voltedge": 22.06,
-          "perfect_foresight": 22.49
+          "one_block": 9.46,
+          "voltedge": 13.51,
+          "perfect_foresight": 13.76
         },
         "2025-01": {
-          "one_block": 24.75,
-          "voltedge": 33.31,
-          "perfect_foresight": 33.95
+          "one_block": 15.45,
+          "voltedge": 20.46,
+          "perfect_foresight": 20.85
         },
         "2025-02": {
-          "one_block": 45.09,
-          "voltedge": 59.85,
-          "perfect_foresight": 60.5
+          "one_block": 28.16,
+          "voltedge": 37.05,
+          "perfect_foresight": 37.41
         },
         "2025-03": {
-          "one_block": 67.25,
-          "voltedge": 87.13,
-          "perfect_foresight": 88.23
+          "one_block": 41.98,
+          "voltedge": 53.97,
+          "perfect_foresight": 54.67
         },
         "2025-04": {
-          "one_block": 83.83,
-          "voltedge": 108.13,
-          "perfect_foresight": 108.84
+          "one_block": 52.13,
+          "voltedge": 66.93,
+          "perfect_foresight": 67.33
         },
         "2025-05": {
-          "one_block": 58.9,
-          "voltedge": 75.73,
-          "perfect_foresight": 76.14
+          "one_block": 36.7,
+          "voltedge": 47.0,
+          "perfect_foresight": 47.25
         },
         "2025-06": {
-          "one_block": 39.32,
-          "voltedge": 50.28,
-          "perfect_foresight": 50.45
+          "one_block": 24.52,
+          "voltedge": 31.2,
+          "perfect_foresight": 31.29
         },
         "2025-07": {
-          "one_block": 22.52,
-          "voltedge": 28.66,
-          "perfect_foresight": 28.86
+          "one_block": 14.07,
+          "voltedge": 17.69,
+          "perfect_foresight": 17.82
         },
         "2025-08": {
-          "one_block": 18.06,
-          "voltedge": 23.3,
-          "perfect_foresight": 23.46
+          "one_block": 11.27,
+          "voltedge": 14.3,
+          "perfect_foresight": 14.41
         },
         "2025-09": {
-          "one_block": 20.65,
-          "voltedge": 27.07,
-          "perfect_foresight": 27.51
+          "one_block": 12.91,
+          "voltedge": 16.63,
+          "perfect_foresight": 16.9
         },
         "2025-10": {
-          "one_block": 34.37,
-          "voltedge": 45.26,
-          "perfect_foresight": 45.73
+          "one_block": 21.43,
+          "voltedge": 27.9,
+          "perfect_foresight": 28.19
         },
         "2025-11": {
-          "one_block": 16.99,
-          "voltedge": 22.21,
-          "perfect_foresight": 22.73
+          "one_block": 10.57,
+          "voltedge": 13.58,
+          "perfect_foresight": 13.87
         },
         "2025-12": {
-          "one_block": 10.98,
-          "voltedge": 15.52,
-          "perfect_foresight": 15.99
+          "one_block": 6.87,
+          "voltedge": 9.45,
+          "perfect_foresight": 9.73
         },
         "2026-01": {
-          "one_block": 16.05,
-          "voltedge": 21.94,
-          "perfect_foresight": 23.43
+          "one_block": 10.02,
+          "voltedge": 13.41,
+          "perfect_foresight": 14.32
         },
         "2026-02": {
-          "one_block": 27.72,
-          "voltedge": 35.49,
-          "perfect_foresight": 35.98
+          "one_block": 17.32,
+          "voltedge": 21.86,
+          "perfect_foresight": 22.19
         },
         "2026-03": {
-          "one_block": 56.79,
-          "voltedge": 74.76,
-          "perfect_foresight": 75.65
+          "one_block": 35.42,
+          "voltedge": 46.26,
+          "perfect_foresight": 46.8
         },
         "2026-04": {
-          "one_block": 119.88,
-          "voltedge": 153.25,
-          "perfect_foresight": 154.22
+          "one_block": 74.77,
+          "voltedge": 95.35,
+          "perfect_foresight": 95.86
         },
         "2026-05": {
-          "one_block": 112.65,
-          "voltedge": 145.34,
-          "perfect_foresight": 146.01
+          "one_block": 70.14,
+          "voltedge": 90.37,
+          "perfect_foresight": 90.76
         },
         "2026-06": {
-          "one_block": 62.03,
-          "voltedge": 79.45,
-          "perfect_foresight": 79.99
+          "one_block": 38.73,
+          "voltedge": 49.55,
+          "perfect_foresight": 49.8
         },
         "2026-07": {
-          "one_block": 18.73,
-          "voltedge": 23.9,
-          "perfect_foresight": 24.08
+          "one_block": 11.67,
+          "voltedge": 14.7,
+          "perfect_foresight": 14.79
         },
         "2026-08": {
-          "one_block": 17.87,
-          "voltedge": 22.74,
-          "perfect_foresight": 23.25
+          "one_block": 11.17,
+          "voltedge": 13.95,
+          "perfect_foresight": 14.28
         },
         "2026-09": {
-          "one_block": 22.05,
-          "voltedge": 28.18,
-          "perfect_foresight": 28.66
+          "one_block": 13.75,
+          "voltedge": 17.28,
+          "perfect_foresight": 17.6
         },
         "2026-10": {
-          "one_block": 21.0,
-          "voltedge": 27.32,
-          "perfect_foresight": 27.88
+          "one_block": 13.12,
+          "voltedge": 16.82,
+          "perfect_foresight": 17.15
         },
         "2026-11": {
-          "one_block": 27.19,
-          "voltedge": 34.07,
-          "perfect_foresight": 34.91
+          "one_block": 16.97,
+          "voltedge": 20.95,
+          "perfect_foresight": 21.51
         }
       },
       "monthly_mean_cost_usd_per_mw": {
         "2023-12": {
-          "run_now": 543.98,
-          "one_block": 449.89,
-          "voltedge": 409.08,
-          "perfect_foresight": 407.0
+          "run_now": 670.5,
+          "one_block": 598.03,
+          "voltedge": 568.46,
+          "perfect_foresight": 567.04
         },
         "2024-01": {
-          "run_now": 786.64,
-          "one_block": 647.57,
-          "voltedge": 580.84,
-          "perfect_foresight": 571.21
+          "run_now": 969.8,
+          "one_block": 861.87,
+          "voltedge": 815.37,
+          "perfect_foresight": 806.89
         },
         "2024-02": {
-          "run_now": 391.07,
-          "one_block": 253.94,
-          "voltedge": 204.42,
-          "perfect_foresight": 202.69
+          "run_now": 480.3,
+          "one_block": 374.84,
+          "voltedge": 338.41,
+          "perfect_foresight": 336.97
         },
         "2024-03": {
-          "run_now": 197.38,
-          "one_block": -19.86,
-          "voltedge": -84.47,
-          "perfect_foresight": -86.18
+          "run_now": 243.12,
+          "one_block": 76.08,
+          "voltedge": 27.66,
+          "perfect_foresight": 26.32
         },
         "2024-04": {
-          "run_now": 119.86,
-          "one_block": -128.3,
-          "voltedge": -199.91,
-          "perfect_foresight": -201.04
+          "run_now": 147.91,
+          "one_block": -42.93,
+          "voltedge": -97.03,
+          "perfect_foresight": -97.87
         },
         "2024-05": {
-          "run_now": 119.92,
-          "one_block": -76.56,
-          "voltedge": -132.69,
-          "perfect_foresight": -133.61
+          "run_now": 147.65,
+          "one_block": -3.5,
+          "voltedge": -46.1,
+          "perfect_foresight": -46.82
         },
         "2024-06": {
-          "run_now": 280.39,
-          "one_block": 154.57,
-          "voltedge": 120.33,
-          "perfect_foresight": 119.54
+          "run_now": 347.47,
+          "one_block": 250.68,
+          "voltedge": 224.94,
+          "perfect_foresight": 224.34
         },
         "2024-07": {
-          "run_now": 561.66,
-          "one_block": 419.42,
-          "voltedge": 395.67,
-          "perfect_foresight": 394.4
+          "run_now": 692.99,
+          "one_block": 583.45,
+          "voltedge": 566.24,
+          "perfect_foresight": 565.33
         },
         "2024-08": {
-          "run_now": 460.6,
-          "one_block": 339.37,
-          "voltedge": 315.28,
-          "perfect_foresight": 314.16
+          "run_now": 566.37,
+          "one_block": 473.01,
+          "voltedge": 455.62,
+          "perfect_foresight": 454.73
         },
         "2024-09": {
-          "run_now": 437.36,
-          "one_block": 292.87,
-          "voltedge": 259.83,
-          "perfect_foresight": 258.34
+          "run_now": 539.87,
+          "one_block": 428.62,
+          "voltedge": 404.53,
+          "perfect_foresight": 403.26
         },
         "2024-10": {
-          "run_now": 448.32,
-          "one_block": 331.96,
-          "voltedge": 292.64,
-          "perfect_foresight": 290.91
+          "run_now": 551.81,
+          "one_block": 462.15,
+          "voltedge": 433.79,
+          "perfect_foresight": 432.35
         },
         "2024-11": {
-          "run_now": 412.47,
-          "one_block": 290.56,
-          "voltedge": 251.83,
-          "perfect_foresight": 249.68
+          "run_now": 508.88,
+          "one_block": 415.08,
+          "voltedge": 387.05,
+          "perfect_foresight": 385.41
         },
         "2024-12": {
-          "run_now": 478.75,
-          "one_block": 406.37,
-          "voltedge": 373.14,
-          "perfect_foresight": 371.06
+          "run_now": 589.65,
+          "one_block": 533.88,
+          "voltedge": 509.99,
+          "perfect_foresight": 508.5
         },
         "2025-01": {
-          "run_now": 495.92,
-          "one_block": 373.17,
-          "voltedge": 330.72,
-          "perfect_foresight": 327.55
+          "run_now": 610.65,
+          "one_block": 516.29,
+          "voltedge": 485.7,
+          "perfect_foresight": 483.31
         },
         "2025-02": {
-          "run_now": 370.75,
-          "one_block": 203.57,
-          "voltedge": 148.85,
-          "perfect_foresight": 146.45
+          "run_now": 456.55,
+          "one_block": 327.97,
+          "voltedge": 287.38,
+          "perfect_foresight": 285.77
         },
         "2025-03": {
-          "run_now": 291.71,
-          "one_block": 95.52,
-          "voltedge": 37.55,
-          "perfect_foresight": 34.33
+          "run_now": 359.3,
+          "one_block": 208.48,
+          "voltedge": 165.39,
+          "perfect_foresight": 162.88
         },
         "2025-04": {
-          "run_now": 214.41,
-          "one_block": 34.67,
-          "voltedge": -17.42,
-          "perfect_foresight": -18.95
+          "run_now": 264.97,
+          "one_block": 126.84,
+          "voltedge": 87.64,
+          "perfect_foresight": 86.57
         },
         "2025-05": {
-          "run_now": 267.91,
-          "one_block": 110.1,
-          "voltedge": 65.02,
-          "perfect_foresight": 63.93
+          "run_now": 330.68,
+          "one_block": 209.34,
+          "voltedge": 175.25,
+          "perfect_foresight": 174.43
         },
         "2025-06": {
-          "run_now": 331.33,
-          "one_block": 201.05,
-          "voltedge": 164.74,
-          "perfect_foresight": 164.17
+          "run_now": 408.73,
+          "one_block": 308.5,
+          "voltedge": 281.2,
+          "perfect_foresight": 280.85
         },
         "2025-07": {
-          "run_now": 427.01,
-          "one_block": 330.83,
-          "voltedge": 304.64,
-          "perfect_foresight": 303.78
+          "run_now": 525.76,
+          "one_block": 451.78,
+          "voltedge": 432.73,
+          "perfect_foresight": 432.07
         },
         "2025-08": {
-          "run_now": 469.97,
-          "one_block": 385.11,
-          "voltedge": 360.48,
-          "perfect_foresight": 359.7
+          "run_now": 579.58,
+          "one_block": 514.27,
+          "voltedge": 496.7,
+          "perfect_foresight": 496.05
         },
         "2025-09": {
-          "run_now": 467.99,
-          "one_block": 371.33,
-          "voltedge": 341.32,
-          "perfect_foresight": 339.23
+          "run_now": 575.9,
+          "one_block": 501.58,
+          "voltedge": 480.15,
+          "perfect_foresight": 478.56
         },
         "2025-10": {
-          "run_now": 373.84,
-          "one_block": 245.37,
-          "voltedge": 204.62,
-          "perfect_foresight": 202.89
+          "run_now": 460.9,
+          "one_block": 362.12,
+          "voltedge": 332.32,
+          "perfect_foresight": 330.98
         },
         "2025-11": {
-          "run_now": 487.66,
-          "one_block": 404.8,
-          "voltedge": 379.36,
-          "perfect_foresight": 376.84
+          "run_now": 601.92,
+          "one_block": 538.3,
+          "voltedge": 520.21,
+          "perfect_foresight": 518.42
         },
         "2025-12": {
-          "run_now": 437.32,
-          "one_block": 389.29,
-          "voltedge": 369.46,
-          "perfect_foresight": 367.37
+          "run_now": 538.51,
+          "one_block": 501.52,
+          "voltedge": 487.63,
+          "perfect_foresight": 486.11
         },
         "2026-01": {
-          "run_now": 409.64,
-          "one_block": 343.9,
-          "voltedge": 319.77,
-          "perfect_foresight": 313.64
+          "run_now": 504.28,
+          "one_block": 453.77,
+          "voltedge": 436.68,
+          "perfect_foresight": 432.05
         },
         "2026-02": {
-          "run_now": 292.09,
-          "one_block": 211.12,
-          "voltedge": 188.41,
-          "perfect_foresight": 187.0
+          "run_now": 359.13,
+          "one_block": 296.94,
+          "voltedge": 280.61,
+          "perfect_foresight": 279.44
         },
         "2026-03": {
-          "run_now": 199.12,
-          "one_block": 86.04,
-          "voltedge": 50.25,
-          "perfect_foresight": 48.49
+          "run_now": 245.48,
+          "one_block": 158.52,
+          "voltedge": 131.93,
+          "perfect_foresight": 130.6
         },
         "2026-04": {
-          "run_now": 105.44,
-          "one_block": -20.96,
-          "voltedge": -56.15,
-          "perfect_foresight": -57.17
+          "run_now": 129.97,
+          "one_block": 32.79,
+          "voltedge": 6.05,
+          "perfect_foresight": 5.38
         },
         "2026-05": {
-          "run_now": 115.74,
-          "one_block": -14.64,
-          "voltedge": -52.48,
-          "perfect_foresight": -53.25
+          "run_now": 142.98,
+          "one_block": 42.69,
+          "voltedge": 13.76,
+          "perfect_foresight": 13.21
         },
         "2026-06": {
-          "run_now": 190.43,
-          "one_block": 72.3,
-          "voltedge": 39.13,
-          "perfect_foresight": 38.11
+          "run_now": 234.59,
+          "one_block": 143.74,
+          "voltedge": 118.35,
+          "perfect_foresight": 117.77
         },
         "2026-07": {
-          "run_now": 453.77,
-          "one_block": 368.79,
-          "voltedge": 345.3,
-          "perfect_foresight": 344.52
+          "run_now": 560.56,
+          "one_block": 495.17,
+          "voltedge": 478.17,
+          "perfect_foresight": 477.64
         },
         "2026-08": {
-          "run_now": 603.88,
-          "one_block": 495.99,
-          "voltedge": 466.57,
-          "perfect_foresight": 463.45
+          "run_now": 743.95,
+          "one_block": 660.88,
+          "voltedge": 640.17,
+          "perfect_foresight": 637.7
         },
         "2026-09": {
-          "run_now": 490.16,
-          "one_block": 382.11,
-          "voltedge": 352.03,
-          "perfect_foresight": 349.7
+          "run_now": 604.33,
+          "one_block": 521.21,
+          "voltedge": 499.9,
+          "perfect_foresight": 497.98
         },
         "2026-10": {
-          "run_now": 560.49,
-          "one_block": 442.79,
-          "voltedge": 407.37,
-          "perfect_foresight": 404.21
+          "run_now": 690.74,
+          "one_block": 600.12,
+          "voltedge": 574.58,
+          "perfect_foresight": 572.26
         },
         "2026-11": {
-          "run_now": 435.52,
-          "one_block": 317.1,
-          "voltedge": 287.14,
-          "perfect_foresight": 283.47
+          "run_now": 536.48,
+          "one_block": 445.44,
+          "voltedge": 424.09,
+          "perfect_foresight": 421.09
         }
       },
       "workday": {
-        "one_block": 26.23,
-        "voltedge": 45.9,
-        "perfect_foresight": 46.5
+        "one_block": 16.9,
+        "voltedge": 29.22,
+        "perfect_foresight": 29.62
       },
       "by_submission_hour": {
         "00": {
-          "one_block": 37.74,
-          "voltedge": 40.33,
-          "perfect_foresight": 40.33
+          "one_block": 23.13,
+          "voltedge": 24.49,
+          "perfect_foresight": 24.49
         },
         "01": {
-          "one_block": 31.84,
-          "voltedge": 34.59,
-          "perfect_foresight": 34.97
+          "one_block": 18.83,
+          "voltedge": 20.22,
+          "perfect_foresight": 20.39
         },
         "02": {
-          "one_block": 24.91,
-          "voltedge": 27.81,
-          "perfect_foresight": 28.62
+          "one_block": 14.15,
+          "voltedge": 15.55,
+          "perfect_foresight": 15.94
         },
         "03": {
-          "one_block": 17.44,
-          "voltedge": 20.5,
-          "perfect_foresight": 21.78
+          "one_block": 9.48,
+          "voltedge": 10.78,
+          "perfect_foresight": 11.5
         },
         "04": {
-          "one_block": 10.26,
-          "voltedge": 13.76,
-          "perfect_foresight": 15.31
+          "one_block": 5.37,
+          "voltedge": 6.81,
+          "perfect_foresight": 7.68
         },
         "05": {
-          "one_block": 4.63,
-          "voltedge": 9.26,
-          "perfect_foresight": 10.85
+          "one_block": 2.37,
+          "voltedge": 4.42,
+          "perfect_foresight": 5.25
         },
         "06": {
-          "one_block": 1.21,
-          "voltedge": 7.51,
-          "perfect_foresight": 9.12
+          "one_block": 0.61,
+          "voltedge": 3.53,
+          "perfect_foresight": 4.36
         },
         "07": {
-          "one_block": 0.39,
-          "voltedge": 9.45,
-          "perfect_foresight": 11.18
+          "one_block": 0.2,
+          "voltedge": 4.54,
+          "perfect_foresight": 5.43
         },
         "08": {
-          "one_block": 2.03,
-          "voltedge": 16.59,
-          "perfect_foresight": 18.46
+          "one_block": 1.05,
+          "voltedge": 8.44,
+          "perfect_foresight": 9.44
         },
         "09": {
-          "one_block": 3.82,
-          "voltedge": 25.78,
-          "perfect_foresight": 27.54
+          "one_block": 2.13,
+          "voltedge": 14.02,
+          "perfect_foresight": 15.05
         },
         "10": {
-          "one_block": 5.66,
-          "voltedge": 33.74,
-          "perfect_foresight": 35.4
+          "one_block": 3.33,
+          "voltedge": 19.51,
+          "perfect_foresight": 20.5
         },
         "11": {
-          "one_block": 7.81,
-          "voltedge": 39.82,
-          "perfect_foresight": 41.36
+          "one_block": 4.76,
+          "voltedge": 24.06,
+          "perfect_foresight": 25.03
         },
         "12": {
-          "one_block": 11.57,
-          "voltedge": 44.65,
-          "perfect_foresight": 46.08
+          "one_block": 7.38,
+          "voltedge": 27.94,
+          "perfect_foresight": 28.87
         },
         "13": {
-          "one_block": 24.71,
-          "voltedge": 49.99,
-          "perfect_foresight": 49.99
+          "one_block": 16.03,
+          "voltedge": 32.24,
+          "perfect_foresight": 32.24
         },
         "14": {
-          "one_block": 34.88,
-          "voltedge": 53.24,
-          "perfect_foresight": 53.24
+          "one_block": 23.2,
+          "voltedge": 35.19,
+          "perfect_foresight": 35.19
         },
         "15": {
-          "one_block": 44.03,
-          "voltedge": 55.87,
-          "perfect_foresight": 55.87
+          "one_block": 29.9,
+          "voltedge": 37.69,
+          "perfect_foresight": 37.69
         },
         "16": {
-          "one_block": 50.6,
-          "voltedge": 57.68,
-          "perfect_foresight": 57.68
+          "one_block": 34.87,
+          "voltedge": 39.51,
+          "perfect_foresight": 39.51
         },
         "17": {
-          "one_block": 54.64,
-          "voltedge": 58.66,
-          "perfect_foresight": 58.66
+          "one_block": 37.96,
+          "voltedge": 40.54,
+          "perfect_foresight": 40.54
         },
         "18": {
-          "one_block": 56.64,
-          "voltedge": 58.98,
-          "perfect_foresight": 58.98
+          "one_block": 39.48,
+          "voltedge": 40.91,
+          "perfect_foresight": 40.91
         },
         "19": {
-          "one_block": 56.51,
-          "voltedge": 58.52,
-          "perfect_foresight": 58.52
+          "one_block": 39.27,
+          "voltedge": 40.48,
+          "perfect_foresight": 40.48
         },
         "20": {
-          "one_block": 54.67,
-          "voltedge": 56.69,
-          "perfect_foresight": 56.69
+          "one_block": 37.48,
+          "voltedge": 38.67,
+          "perfect_foresight": 38.67
         },
         "21": {
-          "one_block": 51.44,
-          "voltedge": 53.58,
-          "perfect_foresight": 53.58
+          "one_block": 34.48,
+          "voltedge": 35.72,
+          "perfect_foresight": 35.72
         },
         "22": {
-          "one_block": 47.34,
-          "voltedge": 49.63,
-          "perfect_foresight": 49.63
+          "one_block": 30.87,
+          "voltedge": 32.15,
+          "perfect_foresight": 32.15
         },
         "23": {
-          "one_block": 42.81,
-          "voltedge": 45.26,
-          "perfect_foresight": 45.26
+          "one_block": 27.1,
+          "voltedge": 28.42,
+          "perfect_foresight": 28.42
         }
       },
-      "late_publication_savings_pct": 42.75
+      "late_publication_savings_pct": 26.4
+    }
+  ],
+  "scenarios": [
+    {
+      "key": "job_energy_only",
+      "label": "Job energy only: no idle power, free restarts",
+      "savings_pct": {
+        "one_block": 66.38,
+        "voltedge": 69.15,
+        "perfect_foresight": 69.76
+      },
+      "workday_savings_pct": 57.5,
+      "mean_savings_usd_per_mw": 132.1,
+      "mean_pauses": 0.5
+    },
+    {
+      "key": "idle_only",
+      "label": "Idle 23%, free restarts",
+      "savings_pct": {
+        "one_block": 30.24,
+        "voltedge": 31.51,
+        "perfect_foresight": 31.79
+      },
+      "workday_savings_pct": 23.24,
+      "mean_savings_usd_per_mw": 101.72,
+      "mean_pauses": 0.5
+    },
+    {
+      "key": "short_restart",
+      "label": "Idle 23%, 6.5 min restarts at 33%",
+      "savings_pct": {
+        "one_block": 30.25,
+        "voltedge": 31.5,
+        "perfect_foresight": 31.77
+      },
+      "workday_savings_pct": 23.17,
+      "mean_savings_usd_per_mw": 101.79,
+      "mean_pauses": 0.435
+    },
+    {
+      "key": "default",
+      "label": "Default: idle 23%, 17 min restarts at 33%",
+      "savings_pct": {
+        "one_block": 30.27,
+        "voltedge": 31.48,
+        "perfect_foresight": 31.76
+      },
+      "workday_savings_pct": 23.06,
+      "mean_savings_usd_per_mw": 101.94,
+      "mean_pauses": 0.398
+    },
+    {
+      "key": "long_restart",
+      "label": "Idle 23%, 31 min restarts at 33%",
+      "savings_pct": {
+        "one_block": 30.29,
+        "voltedge": 31.48,
+        "perfect_foresight": 31.75
+      },
+      "workday_savings_pct": 22.93,
+      "mean_savings_usd_per_mw": 102.16,
+      "mean_pauses": 0.371
+    },
+    {
+      "key": "worst_case",
+      "label": "Worst case: idle 23%, 31 min restarts at 100%",
+      "savings_pct": {
+        "one_block": 30.71,
+        "voltedge": 31.69,
+        "perfect_foresight": 31.96
+      },
+      "workday_savings_pct": 21.5,
+      "mean_savings_usd_per_mw": 106.51,
+      "mean_pauses": 0.274
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "32 nodes, DGX/HGX H100 or H200 (8 GPUs)",
+      "gpu_count": 256,
+      "it_kw": 326.4,
+      "pue": 1.35,
+      "meter_kw": 440.64,
+      "run_now_usd": 142.67,
+      "voltedge_usd": 97.75,
+      "saved_usd": 44.92
+    },
+    {
+      "cluster": "32 nodes, DGX/HGX B200 (8 GPUs)",
+      "gpu_count": 256,
+      "it_kw": 457.6,
+      "pue": 1.35,
+      "meter_kw": 617.76,
+      "run_now_usd": 200.01,
+      "voltedge_usd": 137.04,
+      "saved_usd": 62.97
+    },
+    {
+      "cluster": "4 racks, GB200 NVL72 (72 GPUs)",
+      "gpu_count": 288,
+      "it_kw": 480.0,
+      "pue": 1.15,
+      "meter_kw": 552.0,
+      "run_now_usd": 178.72,
+      "voltedge_usd": 122.45,
+      "saved_usd": 56.27
+    },
+    {
+      "cluster": "4 racks, GB300 NVL72 (72 GPUs)",
+      "gpu_count": 288,
+      "it_kw": 540.0,
+      "pue": 1.15,
+      "meter_kw": 621.0,
+      "run_now_usd": 201.06,
+      "voltedge_usd": 137.76,
+      "saved_usd": 63.3
     }
   ]
 }

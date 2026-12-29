@@ -31,6 +31,9 @@ STRESS_COLOR = "#d03b3b"
 FALLBACK_REGIONS = [{"code": "CAISO", "name": "California ISO", "timezone": "America/Los_Angeles"}]
 
 
+CUSTOM_LOAD = "CUSTOM"
+
+
 class BackendError(RuntimeError):
     """Raised when the API is unreachable or rejects a request."""
 
@@ -79,6 +82,11 @@ def fetch_regions() -> list[dict[str, str]]:
     return _request("GET", "/regions")
 
 
+@st.cache_data(ttl=600, show_spinner=False)
+def fetch_hardware() -> list[dict[str, Any]]:
+    return _request("GET", "/hardware")
+
+
 @st.cache_data(ttl=120, show_spinner=False)
 def fetch_grid_metrics(region: str, horizon_key: str) -> dict[str, Any]:
     # horizon_key changes every hour, so the cache never serves a stale window.
@@ -86,24 +94,9 @@ def fetch_grid_metrics(region: str, horizon_key: str) -> dict[str, Any]:
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def fetch_schedule(
-    region: str,
-    required_hours: int,
-    power_kw: float,
-    deadline_hours: int,
-    carbon_price: float,
-    horizon_key: str,
-) -> dict[str, Any]:
-    # Caching on the full parameter set also prevents duplicate rows in the
-    # database when Streamlit reruns the script without a parameter change.
-    payload = {
-        "region": region,
-        "required_hours": required_hours,
-        "power_kw": power_kw,
-        "deadline_hours": deadline_hours,
-        "carbon_price_usd_per_tonne": carbon_price,
-        "persist": True,
-    }
+def fetch_schedule(payload: dict[str, Any], horizon_key: str) -> dict[str, Any]:
+    # Caching on the full payload also prevents duplicate rows in the database
+    # when Streamlit reruns the script without a parameter change.
     return _request("POST", "/schedule/optimize", json=payload)
 
 
@@ -273,7 +266,38 @@ def build_chart(frame: pd.DataFrame, deadline_hours: int) -> go.Figure:
     return figure
 
 
-def render_sidebar(regions: list[dict[str, str]]) -> dict[str, Any]:
+def render_cluster_inputs(profiles: list[dict[str, Any]]) -> dict[str, Any]:
+    """Describe the cluster by hardware and size, or by its load at the meter."""
+    by_code = {profile["code"]: profile for profile in profiles}
+    choice = st.sidebar.selectbox(
+        "Hardware",
+        options=[*by_code, CUSTOM_LOAD],
+        format_func=lambda code: by_code[code]["name"] if code in by_code else "Custom load in kW",
+    )
+    if choice == CUSTOM_LOAD:
+        power_kw = st.sidebar.number_input(
+            "Load at the meter (kW)", min_value=1.0, max_value=1_000_000.0, value=500.0, step=50.0,
+            help="Total draw while the job runs, including cooling.",
+        )
+        return {"power_kw": float(power_kw)}
+
+    profile = by_code[choice]
+    units = st.sidebar.number_input(
+        f"Number of {profile['unit']}s", min_value=1, max_value=10_000,
+        value=32 if profile["unit"] == "node" else 4, step=1, key=f"units_{choice}",
+    )
+    pue = st.sidebar.number_input(
+        "PUE", min_value=1.0, max_value=3.0, value=float(profile["default_pue"]), step=0.05, key=f"pue_{choice}",
+        help="Total facility power divided by IT power. Covers cooling and electrical losses.",
+    )
+    it_kw = units * profile["it_kw_per_unit"]
+    st.sidebar.caption(
+        f"{units * profile['gpus_per_unit']:,} GPUs, {it_kw:,.1f} kW of IT load, {it_kw * pue:,.1f} kW at the meter"
+    )
+    return {"hardware": choice, "units": int(units), "pue": float(pue)}
+
+
+def render_sidebar(regions: list[dict[str, str]], profiles: list[dict[str, Any]]) -> dict[str, Any]:
     st.sidebar.header("Job configuration")
     codes = [region["code"] for region in regions]
     names = {region["code"]: region["name"] for region in regions}
@@ -285,14 +309,22 @@ def render_sidebar(regions: list[dict[str, str]]) -> dict[str, Any]:
     required_hours = st.sidebar.slider(
         "Required AI Training Hours", min_value=1, max_value=12, value=6, step=1
     )
-    power_kw = st.sidebar.number_input(
-        "GPU Cluster Power Rating (kW)",
-        min_value=1.0,
-        max_value=100_000.0,
-        value=500.0,
-        step=50.0,
-        help="Electrical draw of the cluster while the training job runs.",
-    )
+    cluster = render_cluster_inputs(profiles)
+    with st.sidebar.expander("Idle power and restarts", expanded=True):
+        idle_pct = st.number_input(
+            "Idle power (% of training power)", min_value=0.0, max_value=100.0, value=23.0, step=1.0,
+            help="Default: an idle 8-GPU H100 server measured at 23% of its training power. "
+            "Use 0 if paused servers are switched off or run other work.",
+        )
+        restart_minutes = st.number_input(
+            "Restart time (minutes)", min_value=0.0, max_value=60.0, value=17.0, step=1.0,
+            help="Published times range from about 5 to 31 minutes. They depend on checkpoint size and "
+            "storage more than on the number of GPUs. Use 0 for free restarts.",
+        )
+        restart_pct = st.number_input(
+            "Restart power (% of training power)", min_value=0.0, max_value=100.0, value=33.0, step=1.0,
+            help="Default: top of the range measured on 64 GPUs. Use 100 for the worst case.",
+        )
     with st.sidebar.expander("Advanced"):
         deadline_hours = st.slider(
             "Deadline (hours from now)",
@@ -314,9 +346,13 @@ def render_sidebar(regions: list[dict[str, str]]) -> dict[str, Any]:
     return {
         "region": region,
         "required_hours": int(required_hours),
-        "power_kw": float(power_kw),
+        **cluster,
+        "idle_power_pct": float(idle_pct),
+        "restart_minutes": float(restart_minutes),
+        "restart_power_pct": float(restart_pct),
         "deadline_hours": int(deadline_hours),
-        "carbon_price": float(carbon_price),
+        "carbon_price_usd_per_tonne": float(carbon_price),
+        "persist": True,
     }
 
 
@@ -377,10 +413,18 @@ def render_kpis(schedule: dict[str, Any]) -> None:
         border=True,
     )
 
-    fourth, fifth, sixth = st.columns(3)
-    fourth.metric("Optimized job cost", f"${metrics['optimized_cost_usd']:,.2f}")
-    fifth.metric("Baseline job cost", f"${metrics['baseline_cost_usd']:,.2f}")
-    sixth.metric("Energy for the job", f"{metrics['energy_kwh']:,.0f} kWh")
+    fourth, fifth, sixth, seventh = st.columns(4)
+    fourth.metric("Optimized 24-hour cost", f"${metrics['optimized_cost_usd']:,.2f}")
+    fifth.metric("Baseline 24-hour cost", f"${metrics['baseline_cost_usd']:,.2f}")
+    sixth.metric("Energy over 24 hours", f"{metrics['energy_kwh']:,.0f} kWh")
+    seventh.metric("Pauses", f"{max(metrics['optimized_starts'] - 1, 0)}")
+    # Escape dollar signs, because Streamlit reads a pair of them as math.
+    st.caption(
+        f"Costs cover the full 24 hours. Idle power: \\${metrics['optimized_idle_cost_usd']:,.2f} optimized, "
+        f"\\${metrics['baseline_idle_cost_usd']:,.2f} baseline. Restarts: "
+        f"\\${metrics['optimized_restart_cost_usd']:,.2f} optimized, "
+        f"\\${metrics['baseline_restart_cost_usd']:,.2f} baseline."
+    )
 
 
 def render_live_status(grid: dict[str, Any]) -> None:
@@ -426,6 +470,8 @@ def render_tables(frame: pd.DataFrame) -> None:
             "created_at",
             "region",
             "required_hours",
+            "hardware",
+            "gpu_count",
             "power_kw",
             "optimized_cost_usd",
             "baseline_cost_usd",
@@ -445,13 +491,14 @@ def main() -> None:
 
     try:
         regions = fetch_regions()
+        profiles = fetch_hardware()
     except BackendError as exc:
         st.error(str(exc))
         st.stop()
     if not regions:
         regions = FALLBACK_REGIONS
 
-    config = render_sidebar(regions)
+    config = render_sidebar(regions, profiles)
     horizon_key = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H")
 
     if config["required_hours"] > config["deadline_hours"]:
@@ -463,14 +510,7 @@ def main() -> None:
 
     try:
         with st.spinner("Optimizing schedule"):
-            schedule = fetch_schedule(
-                config["region"],
-                config["required_hours"],
-                config["power_kw"],
-                config["deadline_hours"],
-                config["carbon_price"],
-                horizon_key,
-            )
+            schedule = fetch_schedule(config, horizon_key)
             grid = fetch_grid_metrics(config["region"], horizon_key)
     except BackendError as exc:
         st.error(str(exc))
