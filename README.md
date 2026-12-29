@@ -10,8 +10,9 @@ the deadline.
 
 ![VoltEdge dashboard with the optimized schedule over price and carbon curves](docs/dashboard.png)
 
-*The dashboard running on the built-in simulation. The savings shown come from
-synthetic prices, not market data.*
+*The dashboard running on the built-in simulation, for a job submitted at 13:00 in
+California. Savings depend heavily on the submission time. See the results below for
+real prices.*
 
 ## Results on real prices
 
@@ -184,7 +185,9 @@ and uses SQLite.
 VoltEdge has two data sources and picks one at startup.
 
 **Simulation (default).** Synthetic diurnal curves for CAISO, ERCOT, PJM, and
-NYISO. The region parameters are illustrative, not measured market data.
+NYISO. The CAISO curves are fitted to three years of average hourly prices and fuel
+mix. They describe an average day, without seasons, price spikes, or negative prices.
+The other regions are illustrative and not based on measured data.
 
 **Live data for CAISO.** Enabled when `EIA_API_KEY` is set in `.env`.
 
@@ -222,8 +225,7 @@ To add another live feed, implement the `GridDataProvider` protocol in
 * With one job and no pause cost, choosing the cheapest hours by sorting gives
   the same optimum as the solver. The mixed-integer model is the base for the
   constraints in the roadmap.
-* The built-in simulation puts the cheapest hours overnight. In the real CAISO data the
-  cheapest hours are around midday, so simulated CAISO schedules are not realistic.
+* A paused cluster is treated as drawing no power. Real servers draw power while idle.
 
 ## Roadmap
 

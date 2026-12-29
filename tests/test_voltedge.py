@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import database  # noqa: E402
 import solver  # noqa: E402
-from grid_client import GridClient, RawGridPoint, UnknownRegionError  # noqa: E402
+from grid_client import GridClient, RawGridPoint, SimulatedGridProvider, UnknownRegionError  # noqa: E402
 
 
 @pytest.fixture()
@@ -100,21 +100,41 @@ def test_solver_falls_back_to_greedy_when_cbc_fails(monkeypatch):
     assert result.mask[-3:] == [1, 1, 1]
 
 
-def test_simulation_dips_overnight_and_spikes_in_the_evening():
+# Averages by local hour, December 2023 through November 2026. Prices are CAISO day-ahead
+# LMP at SP15. Carbon applies the live provider's emission factors to CAISO's published
+# fuel mix, sampled every 15 days (74 days).
+CAISO_MEAN_PRICE = [41.2, 39.8, 38.6, 38.2, 39.0, 41.8, 44.0, 32.6, 16.9, 11.4, 10.6, 10.3,
+                    9.9, 9.7, 10.9, 17.0, 26.6, 37.4, 49.7, 54.5, 50.1, 47.6, 44.6, 42.4]
+CAISO_MEAN_CARBON = [198, 198, 197, 197, 198, 200, 194, 143, 90, 73, 68, 67,
+                     67, 68, 73, 88, 118, 146, 173, 197, 202, 203, 203, 204]
+
+
+def test_caiso_simulation_matches_the_average_real_day():
     start = datetime(2026, 7, 15, 7, 0, tzinfo=timezone.utc)  # local midnight in CAISO
-    forecast = GridClient().get_forecast("CAISO", start=start)
-    assert len(forecast.points) == 24
-    by_hour = {point.hour_of_day: point for point in forecast.points}
-    peak_hour = max(by_hour, key=lambda hour: by_hour[hour].price_usd_mwh)
-    trough_hour = min(by_hour, key=lambda hour: by_hour[hour].price_usd_mwh)
-    assert 16 <= peak_hour <= 20
-    assert 0 <= trough_hour <= 6
-    carbon_peak_hour = max(by_hour, key=lambda hour: by_hour[hour].carbon_g_kwh)
-    assert 16 <= carbon_peak_hour <= 20
-    stressed_hours = {hour for hour, point in by_hour.items() if point.is_stressed}
-    assert stressed_hours == {16, 17, 18, 19, 20}
-    again = GridClient().get_forecast("CAISO", start=start)
-    assert again.prices == forecast.prices
+    forecast = GridClient(SimulatedGridProvider(price_noise=0.0, carbon_noise=0.0)).get_forecast("CAISO", start=start)
+    assert [point.hour_of_day for point in forecast.points] == list(range(24))
+
+    def rmse(simulated, real):
+        return (sum((a - b) ** 2 for a, b in zip(simulated, real)) / 24) ** 0.5
+
+    assert rmse(forecast.prices, CAISO_MEAN_PRICE) < 3.0
+    assert rmse(forecast.carbon, CAISO_MEAN_CARBON) < 10.0
+
+
+def test_simulated_cheap_hours_are_midday_in_caiso_and_overnight_elsewhere():
+    for region, offset, cheap, peak in (
+        ("CAISO", 7, range(8, 16), range(18, 21)),
+        ("ERCOT", 5, range(0, 7), range(16, 21)),
+        ("PJM", 4, range(0, 7), range(16, 21)),
+        ("NYISO", 4, range(0, 7), range(16, 21)),
+    ):
+        start = datetime(2026, 7, 15, offset, 0, tzinfo=timezone.utc)  # local midnight
+        points = GridClient().get_forecast(region, start=start).points
+        ranked = sorted(points, key=lambda point: point.price_usd_mwh)
+        assert ranked[0].hour_of_day in cheap
+        assert ranked[-1].hour_of_day in peak
+        assert ranked[-1].is_stressed
+        assert GridClient().get_forecast(region, start=start).prices == [point.price_usd_mwh for point in points]
 
 
 def test_grid_client_falls_back_when_live_provider_fails():

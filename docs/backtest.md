@@ -88,9 +88,13 @@ uses dollars for that reason.
    demand charges, so its percentage savings on the full bill would be smaller.
 2. Pausing is free in the VoltEdge policy. The results report the break-even cost
    per pause instead of assuming a restart cost.
-3. Idle hardware costs nothing here. Delaying a job on expensive GPUs has a real
+3. Paused hardware draws no power here. An idle 8-GPU H100 server
+   [measured at 1.86 kW](https://arxiv.org/abs/2412.08602) used 23% of its 7.92 kW
+   training power. If paused servers stay on and do no other work, dollar savings
+   would shrink by about that share.
+4. Idle hardware costs nothing here. Delaying a job on expensive GPUs has a real
    cost that can exceed the electricity saved.
-4. Overlapping hourly submissions are not independent samples, so the number of jobs
+5. Overlapping hourly submissions are not independent samples, so the number of jobs
    overstates the statistical evidence.
-5. The schedule is fixed at submission. It is not revised when new prices arrive.
-6. One location, one job at a time, and no carbon results.
+6. The schedule is fixed at submission. It is not revised when new prices arrive.
+7. One location, one job at a time, and no carbon results.
