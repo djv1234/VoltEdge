@@ -46,6 +46,27 @@ What the numbers mean:
 See the [full results](docs/backtest/results.md), the [method and its
 limits](docs/backtest.md), and the [decision log](docs/decisions.md).
 
+### Many jobs, one power limit
+
+The shared cluster view schedules eight jobs on 4,096 H100 GPUs. The cluster draws 7.05 MW at
+full speed but may use only 75% of that. Jobs have deadlines and strict priorities.
+
+![Shared cluster view with price, load against the power limit, and one row per job](docs/cluster.png)
+
+*Simulated prices.*
+
+On 333 batches of real CAISO prices, compared with a queue under the same limit:
+
+| Policy | Saved at the 75% limit | Saved with no limit |
+|---|---|---|
+| Pausing only | 12.4% | 21.0% |
+| Pausing and GPU power caps | 20.4% | 23.6% |
+
+Power capping recovers almost all of the savings that the power limit takes away. Cap speeds
+are [published H100 measurements](docs/hardware.md#power-capping). The job mix comes from a
+field trial, but its hours and deadlines are examples. See the
+[method and limits](docs/cluster.md) and the [full results](docs/backtest/cluster.md).
+
 ## How it works
 
 ```mermaid
@@ -53,7 +74,8 @@ flowchart LR
     SIM[Built-in simulation] --> GRID[Grid client]
     LIVE[CAISO prices and EIA fuel mix] --> GRID
     GRID --> API[FastAPI backend]
-    API <--> SOLVER[PuLP and CBC solver]
+    API <--> SOLVER[Single-job solver, CBC]
+    API <--> CLUSTER[Shared cluster solver, HiGHS]
     API <--> DB[(SQLite or Supabase)]
     UI[Streamlit dashboard] <--> API
 ```
@@ -66,8 +88,10 @@ flowchart LR
 | `grid_client.py` | Grid data client and the built-in diurnal simulation engine |
 | `live_provider.py` | Live CAISO prices and EIA-based carbon intensity |
 | `solver.py` | PuLP (CBC) binary program, with an exact dynamic program as fallback |
-| `hardware.py` | GPU profiles, PUE, and cluster sizing |
+| `cluster_solver.py` | Many jobs under a shared power limit, with priorities and power caps |
+| `hardware.py` | GPU profiles, power caps, PUE, and cluster sizing |
 | `backtest.py` | Backtest on historical CAISO day-ahead prices |
+| `cluster_backtest.py` | Backtest of the shared cluster |
 | `main.py` | FastAPI backend |
 | `app.py` | Streamlit dashboard |
 | `supabase_schema.sql` | Tables for Supabase |
@@ -148,6 +172,8 @@ processes.
 |----------|-------------|
 | `GET /grid/metrics?region=CAISO` | Current hour plus 24-hour forecast of price, carbon, and stress |
 | `POST /schedule/optimize` | Returns the binary execution mask and savings metrics |
+| `POST /cluster/optimize` | Schedules many jobs under a shared power limit |
+| `GET /cluster/example` | The example job mix for any cluster size |
 | `GET /schedule/history` | Recently stored schedules |
 | `GET /hardware` | GPU profiles and their rated power |
 | `GET /regions` | Supported region codes |
@@ -186,7 +212,8 @@ A restart happens at the end of the paused hour before the job resumes. Restart 
 never earns money when prices are negative, so the solver has no reason to waste power.
 CBC solves the model, and an exact dynamic program takes over if CBC fails.
 
-The default cluster is 32 H100 nodes. See [hardware and power scaling](docs/hardware.md)
+The default job uses 32 H100 nodes. The shared cluster extends this model to many jobs and to
+several speeds per job, as described in [its method](docs/cluster.md). See [hardware and power scaling](docs/hardware.md)
 and the [evidence for restart costs](docs/restart-costs.md).
 
 A stressed grid hour is one of the 5 hours in the 24-hour window with the
@@ -246,16 +273,15 @@ To add another live feed, implement the `GridDataProvider` protocol in
 
 ## Current limits
 
-* The model schedules one job at a time over at most 24 hours.
-* The cluster runs at full power or idles. Power capping is not modeled.
+* Schedules cover at most 24 hours, and all jobs are known at the start.
+* Power capping is available in the shared cluster view, for H100 and H200 only.
 * Carbon can be priced, but there is no hard emissions limit. Carbon intensity is the grid
   average, not the marginal rate.
 * Hardware ratings are maximums, so dollar amounts are on the high side.
 
 ## Roadmap
 
-1. Several concurrent jobs with deadlines and priorities under a shared power limit.
-2. A repeat of the backtest with those constraints, and a public demo.
+1. A public demo.
 
 ## Tests
 

@@ -1,0 +1,118 @@
+{
+  "nodes": 512,
+  "gpus": 4096,
+  "meter_mw": 7.05,
+  "batches": 333,
+  "start": "2023-12-01",
+  "end": "2026-12-01",
+  "rows": [
+    {
+      "limit_pct": 75.0,
+      "policy": "queue",
+      "label": "Queue, start as early as possible",
+      "mean_cost_usd": 3006.27,
+      "savings_pct": 0.0,
+      "savings_interval_pct": [
+        0.0,
+        0.0
+      ],
+      "mean_energy_mwh": 94.76,
+      "mean_pauses_per_batch": 0.0,
+      "capped_hours_pct": 0.0,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 0,
+      "mean_gap_usd": null,
+      "max_gap_usd": null
+    },
+    {
+      "limit_pct": 75.0,
+      "policy": "pausing",
+      "label": "VoltEdge, pausing only",
+      "mean_cost_usd": 2632.06,
+      "savings_pct": 12.4,
+      "savings_interval_pct": [
+        11.2,
+        13.8
+      ],
+      "mean_energy_mwh": 94.97,
+      "mean_pauses_per_batch": 7.3,
+      "capped_hours_pct": 0.0,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 0,
+      "mean_gap_usd": 2.6,
+      "max_gap_usd": 15.26
+    },
+    {
+      "limit_pct": 75.0,
+      "policy": "capping",
+      "label": "VoltEdge, pausing and power caps",
+      "mean_cost_usd": 2392.37,
+      "savings_pct": 20.4,
+      "savings_interval_pct": [
+        19.1,
+        21.9
+      ],
+      "mean_energy_mwh": 89.94,
+      "mean_pauses_per_batch": 5.03,
+      "capped_hours_pct": 49.9,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 231,
+      "mean_gap_usd": 17.58,
+      "max_gap_usd": 148.42
+    },
+    {
+      "limit_pct": 100.0,
+      "policy": "queue",
+      "label": "Queue, start as early as possible",
+      "mean_cost_usd": 3015.14,
+      "savings_pct": 0.0,
+      "savings_interval_pct": [
+        0.0,
+        0.0
+      ],
+      "mean_energy_mwh": 94.76,
+      "mean_pauses_per_batch": 0.0,
+      "capped_hours_pct": 0.0,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 0,
+      "mean_gap_usd": null,
+      "max_gap_usd": null
+    },
+    {
+      "limit_pct": 100.0,
+      "policy": "pausing",
+      "label": "VoltEdge, pausing only",
+      "mean_cost_usd": 2381.67,
+      "savings_pct": 21.0,
+      "savings_interval_pct": [
+        19.1,
+        23.0
+      ],
+      "mean_energy_mwh": 94.88,
+      "mean_pauses_per_batch": 3.65,
+      "capped_hours_pct": 0.0,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 0,
+      "mean_gap_usd": 0.49,
+      "max_gap_usd": 3.08
+    },
+    {
+      "limit_pct": 100.0,
+      "policy": "capping",
+      "label": "VoltEdge, pausing and power caps",
+      "mean_cost_usd": 2302.8,
+      "savings_pct": 23.6,
+      "savings_interval_pct": [
+        21.8,
+        25.6
+      ],
+      "mean_energy_mwh": 91.93,
+      "mean_pauses_per_batch": 3.69,
+      "capped_hours_pct": 33.9,
+      "batches_unfinished": 0,
+      "stopped_at_time_limit": 2,
+      "mean_gap_usd": 3.85,
+      "max_gap_usd": 15.71
+    }
+  ]
+}

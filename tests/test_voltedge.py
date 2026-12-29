@@ -398,7 +398,7 @@ def test_dashboard_reads_api_url_from_dotenv(tmp_path, monkeypatch):
 
 
 def test_api_defaults_to_a_256_gpu_cluster_with_real_overheads(api_client):
-    assert {item["code"] for item in api_client.get("/hardware").json()} == {"H100", "B200", "GB200_NVL72", "GB300_NVL72"}
+    assert {item["code"] for item in api_client.get("/hardware").json()} == {"H100", "H200", "B200", "GB200_NVL72", "GB300_NVL72"}
     body = api_client.post("/schedule/optimize", json={"required_hours": 6}).json()
     cluster, metrics = body["cluster"], body["metrics"]
     assert cluster["gpu_count"] == 256
