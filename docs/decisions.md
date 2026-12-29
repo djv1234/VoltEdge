@@ -2,7 +2,7 @@
 
 This log separates two things: decisions made by the project owner, Dmitry Volf, and
 implementation choices made while building them. "Reason given" records what the owner
-said. "Technical rationale" is supporting context added during implementation.
+said. "Technical rationale" is technical context added during implementation.
 
 ## Owner decisions
 
@@ -13,60 +13,46 @@ said. "Technical rationale" is supporting context added during implementation.
 * Technical rationale: MIT is short and permissive. Without a license, others have no
   clear right to reuse the code.
 
-### 2. Use `main` as the default branch
-
-* Decision: `main` replaced a generated working branch as the default.
-* Reason given: none recorded.
-* Technical rationale: visitors land on the finished code.
-
-### 3. Do not require a new Supabase project for a public demo
+### 2. Use SQLite backend for the public demo
 
 * Decision: keep hosted database capacity free for other work.
-* Reason given: the owner prefers not to use up limited project capacity.
-* Technical rationale: the app already falls back to SQLite.
+* Reason given: to simplify hosting and focus on engineering the solution instead.
+* Technical rationale: SQLite eliminates cold-start dependencies, lowers latency, and eliminates external infrastructure dependencies.
 
-### 4. Prove savings on real prices
+### 3. Prove savings on real prices
 
-* Decision: backtest on years of market data.
+* Decision: backtest on years of market data (CAISO).
 * Reason given: the project needs evidence across real prices, not just simulations.
 * Technical rationale: the simulated curves are illustrative, so they cannot support a
   savings claim.
 
-### 5. Start with three years of California data
+### 4. Start with three years of California data
 
 * Decision: CAISO only, about three years.
-* Reason given: that is enough to start.
+* Reason given: three years gives enough to start without overloading the software with data.
 * Technical rationale: three full years cover every season three times. CAISO keeps
   [most reports for 39 months](https://www.caiso.com/Documents/OASIS-Frequently-Asked-Questions.pdf),
   so a much longer window is not available from the same source.
 
-### 6. Build toward commercial constraints
+### 5. Build toward commercial constraints
 
 * Decision: add pause and restart costs, concurrent jobs, and shared power limits.
 * Reason given: a real commercial application would handle them.
 * Technical rationale: with one job and free pausing, sorting the hours by price is
   already optimal. These constraints are what make an optimizer necessary.
 
-### 7. Give jobs both deadlines and priorities
+### 6. Give jobs deadlines and priorities
 
 * Decision: include both from the first version of multi-job scheduling.
-* Reason given: they are a good addition for a quasi-commercial application.
+* Reason given: expanding the application to face real-world constraints.
 * Technical rationale: when power is limited, deadlines alone cannot say which job
   should give way.
 
-### 8. Base restart costs on published evidence
-
-* Decision: look for sources, ideally relevant to California and to the three-year
-  window.
-* Reason given: the owner had no source of their own.
-* Outcome: no California measurement was found. See
-  [Restart cost evidence](restart-costs.md).
-
-### 9. Build the backtest first
+### 7. Build the backtest first
 
 * Decision: backtest, then restart costs, then concurrent jobs, then a new backtest and
   a public demo.
-* Reason given: the owner approved this proposed order.
+* Reason given: get meaningful baseline costs prior to full build.
 * Technical rationale: the backtest gives every later feature a baseline to be measured
   against.
 
