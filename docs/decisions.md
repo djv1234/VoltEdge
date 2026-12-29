@@ -85,6 +85,43 @@ said. "Technical rationale" is technical context added during implementation.
 * Technical rationale: the study found that power scales linearly with nodes. Restart time
   does not, so it is a separate setting.
 
+### 12. Offer a 256-GPU job preset and a 4,096-GPU cluster preset
+
+* Decision: one job defaults to 32 H100 nodes. The shared cluster offers 128, 256, and 512
+  nodes and defaults to 512. Node counts stay configurable.
+* Reason given: H100 idle and power data are the clearest, and two presets give the best of
+  both worlds.
+* Technical rationale: one job shows the idea simply. A shared cluster needs enough jobs to
+  compete for power.
+
+### 13. Limit the shared cluster to 75% of its full load
+
+* Decision: 75% by default, adjustable. The owner chose this from three options.
+* Reason given: none recorded.
+* Technical rationale: utilities required a 25% reduction in the
+  [Phoenix field trial](https://arxiv.org/abs/2507.00909). The trial held it for 3 hours, so
+  applying it all day is stricter.
+
+### 14. Use strict priorities
+
+* Decision: finish as much high-priority work as possible first, then medium, then low,
+  and only then minimize cost. The owner chose this over dollar penalties.
+* Reason given: none recorded.
+* Technical rationale: penalties would need dollar values that no source supports.
+
+### 15. Use a published job mix as the example
+
+* Decision: scale the 32-node "90% training" mix of the Phoenix trial to the cluster.
+* Reason given: none recorded.
+* Technical rationale: names, sizes, and flexibility tiers come from a source instead of
+  being invented. Hours and deadlines are not published, so they are labeled examples.
+
+### 16. Add power capping after concurrent jobs
+
+* Decision: build both, in this order.
+* Reason given: none recorded.
+* Technical rationale: capping matters most when several jobs share a power limit.
+
 ## Implementation choices, open to review
 
 | Choice | Why | Alternative |
@@ -100,6 +137,11 @@ said. "Technical rationale" is technical context added during implementation.
 | Bill the whole 24-hour window | Idle power is drawn before and after the job too | Billing only until the job ends |
 | Restart energy never earns money at negative prices | Otherwise the solver restarts jobs just to burn paid-for energy | Billing it at the negative price |
 | Restart in the paused hour before resuming | Takes no productive time, because restarts are shorter than an hour | Adding lost time to the job |
+| HiGHS for the shared cluster | It got closer to the best answer than CBC in the same time, and reports the remaining gap | CBC, kept as the fallback |
+| Reserve nodes and power in the hour before a start | A restarting job cannot share its nodes, and its draw counts toward the limit | Ignoring restarts in the limit |
+| No run hours beyond what a job needs | Negative prices would otherwise pay for useless work | None |
+| One cluster batch every 79 hours | Covers every hour of the week evenly in minutes instead of many hours | Every hour |
+| Offer only 500 W and 400 W caps | At 300 W, training slows by more than node power falls | Every measured cap |
 | "One block" comparison | Shows what remains if a job cannot pause | None |
 | Job lengths of 4, 6, 8, and 12 hours | Covers short jobs up to half of the window | `--job-hours` |
 | Fit the CAISO simulation to averages by hour | Gives a realistic daily shape without republishing market data. A test checks the fit | Replaying real days, which would need the price files |

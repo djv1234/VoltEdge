@@ -7,13 +7,22 @@ IT load    = units x rated power per unit
 meter load = IT load x PUE
 ```
 
-The default is 32 H100 nodes: 256 GPUs, 326.4 kW of IT load, and 440.6 kW at the meter.
+Both defaults use H100 nodes, because their power data is the most complete:
+
+| Default | Nodes | GPUs | IT load | Meter load at full speed |
+|---|---|---|---|---|
+| One job | 32 | 256 | 326.4 kW | 440.6 kW |
+| Shared cluster, small | 128 | 1,024 | 1.31 MW | 1.76 MW |
+| Shared cluster, medium | 256 | 2,048 | 2.61 MW | 3.53 MW |
+| Shared cluster, default | 512 | 4,096 | 5.22 MW | 7.05 MW |
+
+Any other number of nodes can be entered.
 
 ## Profiles
 
 | Profile | GPUs per unit | Rated IT power | Default PUE | Source for the power rating |
 |---|---|---|---|---|
-| DGX/HGX H100 or H200 | 8 per node | 10.2 kW | 1.35 | [NVIDIA](https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html) |
+| DGX/HGX H100, DGX/HGX H200 | 8 per node | 10.2 kW | 1.35 | [NVIDIA](https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html) |
 | DGX/HGX B200 | 8 per node | 14.3 kW | 1.35 | [NVIDIA](https://www.nvidia.com/en-gb/data-center/dgx-b200/) |
 | GB200 NVL72 | 72 per rack | 120 kW | 1.15 | Secondary sources only. Some report 130 to 132 kW |
 | GB300 NVL72 | 72 per rack | 135 kW, 155 kW peak | 1.15 | [Lenovo](https://lenovopress.lenovo.com/lp2357-lenovo-nvidia-gb300-nvl72-rack-scale-ai). HPE lists a nominal 132 kW |
@@ -39,6 +48,33 @@ keeps restart *time* as a separate setting. See
 **Training speed: not linear, and not modeled.** The same job needs fewer hours on newer
 hardware. The user enters the hours, so results for different hardware do not describe
 equal amounts of computing.
+
+## Power capping
+
+Operators can lower a GPU's power limit with `nvidia-smi -pl`. Training slows down, but by
+less than the power falls. [Mayr et al.](https://arxiv.org/abs/2603.16164), Table 4,
+measured Llama 3 8B pre-training at several limits:
+
+| GPU limit | H100 speed | H200 speed | Node power, calculated |
+|---|---|---|---|
+| 700 W, no cap | 100% | 100% | 100% (10.2 kW) |
+| 500 W | 91.5% | 83.1% | 84.3% (8.6 kW) |
+| 400 W | 82.1% | 65.3% | 76.5% (7.8 kW) |
+| 300 W, not offered | 59.4% | 41.8% | 68.6% (7.0 kW) |
+
+Speeds are measured. Node power is calculated: the eight GPUs drop to the cap, and the
+other 4.6 kW of the node keeps its full rating. VoltEdge does not offer 300 W, because
+training slows by more than the node's power falls.
+
+On an H200, both caps slow training by more than the node's power falls, so capping helps
+less than on an H100. No cap measurements were found for B200, GB200, or GB300, so capping
+is not available for them.
+
+The measurements come from one model on one 4-GPU node. Applying them to other models and
+to jobs with hundreds of GPUs is an assumption. The
+[Phoenix field trial](https://arxiv.org/abs/2507.00909) also found that the slowdown
+depends on the workload, and that pre-training of its MPT models was more sensitive than
+fine-tuning.
 
 ## Known simplifications
 

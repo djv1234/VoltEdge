@@ -9,13 +9,26 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 
+from cluster_solver import (
+    DEFAULT_POWER_LIMIT_PCT,
+    MAX_JOBS,
+    PRIORITIES,
+    ClusterPlan,
+    ClusterSpec,
+    Job,
+    baseline_modes,
+    build_modes,
+    evaluate_plan,
+    example_jobs,
+    optimize_cluster,
+)
 from database import DatabaseError, get_database
 from grid_client import (
     DEFAULT_REGION,
@@ -27,6 +40,8 @@ from grid_client import (
     classify_stress,
 )
 from hardware import (
+    CLUSTER_UNIT_PRESETS,
+    DEFAULT_CLUSTER_UNITS,
     DEFAULT_HARDWARE,
     DEFAULT_IDLE_POWER_PCT,
     DEFAULT_RESTART_MINUTES,
@@ -142,6 +157,7 @@ class HardwareInfo(BaseModel):
     gpus_per_unit: int
     it_kw_per_unit: float
     default_pue: float
+    power_caps_watts: list[int]
 
 
 class ClusterInfo(BaseModel):
@@ -294,7 +310,10 @@ def list_regions() -> list[RegionInfo]:
 @app.get("/hardware", response_model=list[HardwareInfo])
 def list_hardware() -> list[HardwareInfo]:
     """Return the hardware profiles that ``/schedule/optimize`` accepts."""
-    return [HardwareInfo(**vars(profile)) for profile in HARDWARE.values()]
+    return [
+        HardwareInfo(**vars(profile), power_caps_watts=[cap.watts for cap in profile.power_caps])
+        for profile in HARDWARE.values()
+    ]
 
 
 @app.get("/grid/metrics", response_model=GridMetricsResponse)
@@ -481,6 +500,166 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
         solver_status=result.solver_status,
         persisted=persisted,
         storage_backend=get_database().backend_name,
+    )
+
+
+class JobSpec(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    nodes: int = Field(..., ge=1, le=10_000)
+    hours: int = Field(..., ge=1, le=HORIZON_HOURS, description="Run time at full speed.")
+    deadline_hours: int = Field(HORIZON_HOURS, ge=1, le=HORIZON_HOURS)
+    priority: Literal["high", "medium", "low"] = "medium"
+    flexible: bool = Field(True, description="If false, the job starts now and is never paused or capped.")
+
+
+class ClusterRequest(BaseModel):
+    region: str = Field(DEFAULT_REGION)
+    hardware: str = Field(DEFAULT_HARDWARE, description="Hardware profile code.")
+    units: int = Field(DEFAULT_CLUSTER_UNITS, ge=1, le=10_000, description="Nodes or racks in the whole cluster.")
+    pue: float | None = Field(None, ge=1, le=3, description="Defaults to the profile's value.")
+    power_limit_pct: float = Field(
+        DEFAULT_POWER_LIMIT_PCT, gt=0, le=100, description="Shared limit, as a share of the cluster at full speed."
+    )
+    power_capping: bool = Field(True, description="Allow GPU power caps, where measurements exist.")
+    jobs: list[JobSpec] | None = Field(None, min_length=1, max_length=MAX_JOBS, description="Defaults to the example mix.")
+    idle_power_pct: float = Field(DEFAULT_IDLE_POWER_PCT, ge=0, le=100)
+    restart_minutes: float = Field(DEFAULT_RESTART_MINUTES, ge=0, le=60)
+    restart_power_pct: float = Field(DEFAULT_RESTART_POWER_PCT, ge=0, le=100)
+    carbon_price_usd_per_tonne: float = Field(0.0, ge=0, le=10_000)
+
+
+class JobResult(JobSpec):
+    modes: list[str | None]
+    pauses: int
+    finish_hour: int | None
+    unfinished_hours: float
+
+
+class PlanResult(BaseModel):
+    jobs: list[JobResult]
+    load_kw: list[float]
+    peak_kw: float
+    energy_kwh: float
+    cost_usd: float
+    carbon_kg: float
+    unfinished_node_hours: dict[str, float]
+
+
+class ClusterResponse(BaseModel):
+    region: str
+    region_name: str
+    timezone: str
+    source: str
+    source_notice: str | None
+    estimated_price_hours: int
+    estimated_carbon_hours: int
+    cluster: ClusterInfo
+    power_limit_kw: float
+    power_capping: bool
+    hours: list[GridHour]
+    optimized: PlanResult
+    baseline: PlanResult
+    same_work_completed: bool = Field(..., description="Costs are only comparable when this is true.")
+    cost_savings_usd: float
+    cost_savings_pct: float
+    carbon_avoided_kg: float
+    solver_status: str
+    optimality_gap_usd: float | None
+
+
+def _plan_result(plan: ClusterPlan) -> PlanResult:
+    return PlanResult(
+        jobs=[
+            JobResult(
+                **vars(item.job),
+                modes=item.modes,
+                pauses=max(item.starts - 1, 0),
+                finish_hour=item.finish_hour,
+                unfinished_hours=round(item.unfinished_hours, 3),
+            )
+            for item in plan.jobs
+        ],
+        load_kw=[round(value, 2) for value in plan.load_kw],
+        peak_kw=round(plan.peak_kw, 2),
+        energy_kwh=round(plan.energy_kwh, 2),
+        cost_usd=round(plan.cost_usd, 2),
+        carbon_kg=round(plan.carbon_kg, 2),
+        unfinished_node_hours={level: round(value, 2) for level, value in plan.unfinished_node_hours.items()},
+    )
+
+
+@app.get("/cluster/example")
+def cluster_example(units: int = Query(DEFAULT_CLUSTER_UNITS, ge=1, le=10_000)) -> dict[str, Any]:
+    """Return the cluster size presets and the example job mix for a cluster size."""
+    try:
+        jobs = example_jobs(units)
+    except ScheduleInputError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"unit_presets": CLUSTER_UNIT_PRESETS, "units": units, "jobs": [JobSpec(**vars(job)) for job in jobs]}
+
+
+@app.post("/cluster/optimize", response_model=ClusterResponse)
+def cluster_optimize(request: ClusterRequest) -> ClusterResponse:
+    """Schedule several jobs on one cluster under a shared power limit."""
+    try:
+        cluster = build_cluster(request.hardware, request.units, request.pue)
+        capping = request.power_capping and bool(HARDWARE[cluster.hardware].power_caps)
+        spec = ClusterSpec(
+            nodes=cluster.units,
+            node_kw=cluster.meter_kw / cluster.units,
+            power_limit_kw=cluster.meter_kw * request.power_limit_pct / 100.0,
+            idle_share=request.idle_power_pct / 100.0,
+            restart_share=request.restart_power_pct / 100.0,
+            restart_minutes=request.restart_minutes,
+            modes=build_modes(cluster.hardware, capping),
+        )
+        if request.jobs is None:
+            jobs = example_jobs(cluster.units)
+        else:
+            jobs = [Job(**job.model_dump()) for job in request.jobs]
+    except (HardwareError, ScheduleInputError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    forecast = _load_forecast(request.region)
+    prices, carbon = forecast.prices, forecast.carbon
+
+    try:
+        optimized = optimize_cluster(jobs, spec, prices, carbon, request.carbon_price_usd_per_tonne)
+        baseline = evaluate_plan(jobs, baseline_modes(jobs, spec, len(prices)), spec, prices, carbon)
+    except ScheduleInputError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Cluster optimization failed.")
+        raise HTTPException(status_code=500, detail=f"Optimization failed: {exc}") from exc
+
+    missed, queue_missed = optimized.unfinished_node_hours, baseline.unfinished_node_hours
+    saved = baseline.cost_usd - optimized.cost_usd
+    return ClusterResponse(
+        region=forecast.region,
+        region_name=forecast.region_name,
+        timezone=forecast.timezone,
+        source=forecast.source,
+        source_notice=forecast.notice,
+        estimated_price_hours=sum(point.price_estimated for point in forecast.points),
+        estimated_carbon_hours=sum(point.carbon_estimated for point in forecast.points),
+        cluster=ClusterInfo(
+            **vars(cluster),
+            idle_kw=cluster.meter_kw * spec.idle_share,
+            restart_kw=cluster.meter_kw * spec.restart_share,
+            idle_power_pct=request.idle_power_pct,
+            restart_power_pct=request.restart_power_pct,
+            restart_minutes=request.restart_minutes,
+        ),
+        power_limit_kw=spec.power_limit_kw,
+        power_capping=capping,
+        hours=[_grid_hour(point) for point in forecast.points],
+        optimized=_plan_result(optimized),
+        baseline=_plan_result(baseline),
+        same_work_completed=all(abs(missed[level] - queue_missed[level]) < 0.01 for level in PRIORITIES),
+        cost_savings_usd=round(saved, 2),
+        cost_savings_pct=round(100.0 * saved / abs(baseline.cost_usd), 2) if abs(baseline.cost_usd) > 1e-9 else 0.0,
+        carbon_avoided_kg=round(baseline.carbon_kg - optimized.carbon_kg, 2),
+        solver_status=optimized.solver_status,
+        optimality_gap_usd=None if optimized.optimality_gap_usd is None else round(optimized.optimality_gap_usd, 2),
     )
 
 
