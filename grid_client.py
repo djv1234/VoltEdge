@@ -406,6 +406,15 @@ class GridClient:
         )
 
 
+def next_local_hour(region: str, hour: int, now: datetime | None = None) -> datetime:
+    """The next time the region's clock shows ``hour``, or the current hour if it matches."""
+    local = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(resolve_region(region).timezone))
+    moment = local.replace(hour=hour, minute=0, second=0, microsecond=0)
+    if hour < local.hour:
+        moment += timedelta(days=1)
+    return moment
+
+
 def build_grid_client() -> GridClient:
     """Create the grid client configured by the environment.
 

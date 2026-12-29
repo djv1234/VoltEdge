@@ -8,6 +8,7 @@ Run locally with:
 from __future__ import annotations
 
 import logging
+import threading
 from datetime import datetime
 from typing import Any, Literal
 
@@ -38,6 +39,7 @@ from grid_client import (
     UnknownRegionError,
     build_grid_client,
     classify_stress,
+    next_local_hour,
 )
 from hardware import (
     CLUSTER_UNIT_PRESETS,
@@ -70,6 +72,8 @@ app.add_middleware(
 )
 
 grid_client = build_grid_client()
+# A cluster solve keeps one processor core busy for seconds, so limit how many run at once.
+_cluster_solves = threading.BoundedSemaphore(2)
 
 
 class RegionInfo(BaseModel):
@@ -135,6 +139,9 @@ class OptimizeRequest(BaseModel):
         DEFAULT_RESTART_POWER_PCT, ge=0, le=100, description="Load during a start, as a share of training power."
     )
     region: str = Field(DEFAULT_REGION, description="Grid region code.")
+    submit_hour: int | None = Field(
+        None, ge=0, le=23, description="Local hour at which the window starts. Simulated data only. Defaults to now."
+    )
     deadline_hours: int = Field(
         HORIZON_HOURS, ge=1, le=HORIZON_HOURS, description="Hours from now by which the job must finish."
     )
@@ -234,9 +241,12 @@ class OptimizeResponse(BaseModel):
     storage_backend: str
 
 
-def _load_forecast(region: str) -> GridForecast:
+def _load_forecast(region: str, submit_hour: int | None = None) -> GridForecast:
+    if submit_hour is not None and grid_client.provider_name != "simulation":
+        raise HTTPException(status_code=422, detail="A submission hour can only be chosen with simulated grid data.")
     try:
-        return grid_client.get_forecast(region=region, hours=HORIZON_HOURS)
+        start = None if submit_hour is None else next_local_hour(region, submit_hour)
+        return grid_client.get_forecast(region=region, hours=HORIZON_HOURS, start=start)
     except UnknownRegionError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
@@ -374,7 +384,7 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     idle_kw = cluster.meter_kw * request.idle_power_pct / 100.0
     restart_kw = cluster.meter_kw * request.restart_power_pct / 100.0
-    forecast = _load_forecast(request.region)
+    forecast = _load_forecast(request.region, request.submit_hour)
 
     try:
         result = optimize_schedule(
@@ -514,6 +524,9 @@ class JobSpec(BaseModel):
 
 class ClusterRequest(BaseModel):
     region: str = Field(DEFAULT_REGION)
+    submit_hour: int | None = Field(
+        None, ge=0, le=23, description="Local hour at which the window starts. Simulated data only. Defaults to now."
+    )
     hardware: str = Field(DEFAULT_HARDWARE, description="Hardware profile code.")
     units: int = Field(DEFAULT_CLUSTER_UNITS, ge=1, le=10_000, description="Nodes or racks in the whole cluster.")
     pue: float | None = Field(None, ge=1, le=3, description="Defaults to the profile's value.")
@@ -619,11 +632,12 @@ def cluster_optimize(request: ClusterRequest) -> ClusterResponse:
             jobs = [Job(**job.model_dump()) for job in request.jobs]
     except (HardwareError, ScheduleInputError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    forecast = _load_forecast(request.region)
+    forecast = _load_forecast(request.region, request.submit_hour)
     prices, carbon = forecast.prices, forecast.carbon
 
     try:
-        optimized = optimize_cluster(jobs, spec, prices, carbon, request.carbon_price_usd_per_tonne)
+        with _cluster_solves:
+            optimized = optimize_cluster(jobs, spec, prices, carbon, request.carbon_price_usd_per_tonne)
         baseline = evaluate_plan(jobs, baseline_modes(jobs, spec, len(prices)), spec, prices, carbon)
     except ScheduleInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
