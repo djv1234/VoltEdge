@@ -56,28 +56,21 @@ said. "Technical rationale" is technical context added during implementation.
 * Technical rationale: the backtest gives every later feature a baseline to be measured
   against.
 
-### 8. Fix the California simulation before adding features
-
-* Decision: correct the simulated price shape first.
-* Reason given: the owner approved this recommendation.
-* Technical rationale: the simulation is the first thing a visitor sees, and it placed
-  the cheapest hours overnight. The backtest showed they are around midday.
-
-### 9. Model real GPU platforms at the meter
+### 8. Model real GPU platforms at the meter
 
 * Decision: offer H100/H200, B200, GB200 NVL72, and GB300 NVL72 profiles, and multiply IT
-  power by PUE.
-* Reason given: to make the project more realistic.
+  power by PUE (Power Utilization Efficiency).
+* Reason given: to make the project more realistic with modern hardware capabilities.
 * Technical rationale: a scheduler buys power at the meter, which includes cooling. See
   [hardware and power scaling](hardware.md).
 
-### 10. Charge for idle power and make it a setting
+### 9. Charge for idle power and make it a setting
 
 * Decision: paused servers draw 23% of training power by default.
-* Reason given: a study measured this idle draw, so the costs must include it.
-* Technical rationale: ignoring it more than doubled the reported percentage savings.
+* Reason given: a study (Data Center Energy Usage Report) measured this idle draw, so the costs must include it.
+* Technical rationale: ignoring it more than doubled the reported percentage savings, making the savings misleading.
 
-### 11. Scale restart power from the NLR study
+### 10. Scale restart power from the NLR study
 
 * Decision: apply the NLR measurements to the project's cluster size. This replaced an
   earlier plan to default to full power, which remains available as a worst case.
@@ -85,41 +78,41 @@ said. "Technical rationale" is technical context added during implementation.
 * Technical rationale: the study found that power scales linearly with nodes. Restart time
   does not, so it is a separate setting.
 
-### 12. Offer a 256-GPU job preset and a 4,096-GPU cluster preset
+### 11. Offer a 256-GPU job preset and a 4,096-GPU cluster preset
 
 * Decision: one job defaults to 32 H100 nodes. The shared cluster offers 128, 256, and 512
   nodes and defaults to 512. Node counts stay configurable.
 * Reason given: H100 idle and power data are the clearest, and two presets give the best of
-  both worlds.
+  both worlds with realistic capacity for an AI training job.
 * Technical rationale: one job shows the idea simply. A shared cluster needs enough jobs to
   compete for power.
 
-### 13. Limit the shared cluster to 75% of its full load
+### 12. Limit the shared cluster to 75% of its full load
 
-* Decision: 75% by default, adjustable. The owner chose this from three options.
-* Reason given: none recorded.
+* Decision: 75% by default, adjustable.
+* Reason given: Phoenix field trial achieved a 25% reduction in cluster power usage to account for peak electricity hours for equitable electricity access (utilities).
 * Technical rationale: utilities required a 25% reduction in the
-  [Phoenix field trial](https://arxiv.org/abs/2507.00909). The trial held it for 3 hours, so
+  [Phoenix field trial](https://arxiv.org/abs/2507.00909). The trial held it for 3 hours on a 256-GPU cluster, so
   applying it all day is stricter.
 
-### 14. Use strict priorities
+### 13. Use strict priorities
 
 * Decision: finish as much high-priority work as possible first, then medium, then low,
   and only then minimize cost. The owner chose this over dollar penalties.
-* Reason given: none recorded.
-* Technical rationale: penalties would need dollar values that no source supports.
+* Reason given: Simplicity sake for V1.
+* Technical rationale: penalties would need dollar values that no current source supports, adding complexity to V1.
 
-### 15. Use a published job mix as the example
+### 14. Use a published job mix as the example
 
 * Decision: scale the 32-node "90% training" mix of the Phoenix trial to the cluster.
-* Reason given: none recorded.
+* Reason given: Extrapolation of data recorded in an empirical study.
 * Technical rationale: names, sizes, and flexibility tiers come from a source instead of
   being invented. Hours and deadlines are not published, so they are labeled examples.
 
-### 16. Add power capping after concurrent jobs
+### 15. Add power capping after concurrent jobs
 
-* Decision: build both, in this order.
-* Reason given: none recorded.
+* Decision: built both.
+* Reason given: Power capping and concurrent jobs add another real-world angle to the reality of scheduling energy-intensive processes.
 * Technical rationale: capping matters most when several jobs share a power limit.
 
 ## Implementation choices, open to review
