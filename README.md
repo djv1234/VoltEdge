@@ -1,9 +1,12 @@
 # VoltEdge
 
+[![Live demo](https://img.shields.io/badge/live_demo-Streamlit-0f7a54.svg)](https://voltedge.streamlit.app)
 [![Tests](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/djv1234/VoltEdge/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Train AI models when electricity is cheap.**
+**Train AI models when electricity is cheap.** [Try the live demo](https://voltedge.streamlit.app).
+No account needed. The schedulers use simulated prices, and the results page shows real ones.
+If the app is asleep, wake it with one click.
 
 Electricity prices change every hour. VoltEdge finds the cheapest hours for AI training jobs
 that can wait, while meeting their deadlines and staying under a power limit.
@@ -284,10 +287,6 @@ To add another live feed, implement the `GridDataProvider` protocol in
 * Carbon can be priced, but there is no hard emissions limit. Carbon intensity is the grid
   average, not the marginal rate.
 * Hardware ratings are maximums, so dollar amounts are on the high side.
-
-## Roadmap
-
-1. Host the [public demo](docs/deploy.md) and link it here.
 
 ## Tests
 
