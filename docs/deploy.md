@@ -1,13 +1,15 @@
 # Host the demo
 
+The public demo runs at https://voltedge.streamlit.app. These steps host your own copy.
+
 VoltEdge runs as one process. If `VOLTEDGE_API_URL` is empty, the dashboard starts the API
 itself on a private local port. No accounts, keys, or database are needed.
 
 ## Streamlit Community Cloud
 
-1. Sign in at https://share.streamlit.io with the GitHub account that owns the repository.
+1. Sign in at https://share.streamlit.io with the GitHub account that owns the repository or fork.
 2. Select **Create app**, then choose to deploy from GitHub.
-3. Enter the repository `djv1234/VoltEdge`, the branch `main`, and the main file `app.py`.
+3. Enter the repository, for example `djv1234/VoltEdge` or your fork, the branch `main`, and the main file `app.py`.
 4. Optionally choose a custom subdomain.
 5. Open **Advanced settings** and select Python 3.13. Leave the secrets empty.
 6. Select **Deploy**. The first start installs all packages, so it takes longer than later ones.
