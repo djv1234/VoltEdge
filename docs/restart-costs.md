@@ -1,10 +1,10 @@
 # Restart cost evidence
 
-VoltEdge needs a cost for pausing and resuming a training job. This page records what
+VoltEdge needed a cost for pausing and resuming a training job. This page records what
 published sources support and which defaults the scheduler uses.
 
 **No published source was found that measures restart costs at a California data
-center.** The figures below come from other clusters. Any default built on them is an
+center specifically.** Thus the figures below come from other clusters. Any default built on them is an
 assumption and must be labeled as one.
 
 ## Measured or reported restart times
@@ -46,7 +46,7 @@ an exact table value, but it measures an idle server.
 
 **There is no definitive figure for a large cluster.** The two startup measurements cover
 fine-tuning on at most 64 GPUs and exclude cooling, storage, and network equipment. No
-source was found that measures the power of a large training job while it restarts.
+source was found that measures the power of a large training job while it restarts. Thus, our figures are scaled estimates based on provided empirical data.
 
 ## Does it scale with the number of GPUs?
 
@@ -56,7 +56,7 @@ source was found that measures the power of a large training job while it restar
 * **Time does not.** Sorted by size, the times above are 17 minutes (128 GPUs), 31 (504),
   6.5 (8,192), and 4.6 (11,520). BootSeer reports that jobs with more than 100 GPUs in one
   production cluster typically take 6 to 7 minutes to start, and that some take 15 or more.
-  Checkpoint size and storage speed explain more than GPU count does.
+  It was found that checkpoint size and storage speed explain more than GPU count does.
 
 ## Defaults
 
