@@ -11,13 +11,17 @@ Four policies are compared on the same job:
 
 * ``run_now``: start immediately and never pause. This is the baseline.
 * ``one_block``: wait for the cheapest unbroken block, never pause.
-* ``voltedge``: choose the cheapest hours with free pausing, as the app does.
+* ``voltedge``: choose the cheapest hours, weighing every pause, as the app does.
 * ``perfect_foresight``: the same choice with every price known in advance.
 
 ``one_block`` and ``voltedge`` see only the prices CAISO had published at the
 time of submission. Hours that were still unpublished reuse the price of the
 same hour one day earlier, which is what ``live_provider.py`` does. Every policy
 is then billed at the actual price.
+
+Each policy is replayed under several power assumptions, from "paused servers use
+nothing and restarts are free" to a worst case. Costs cover the full 24-hour
+window, because a cluster that stays on draws idle power before and after the job.
 """
 
 from __future__ import annotations
@@ -36,7 +40,14 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from live_provider import DEFAULT_CAISO_NODE, fetch_caiso_day_ahead_prices
-from solver import build_baseline_mask, solve_greedy
+from hardware import (
+    DEFAULT_IDLE_POWER_PCT,
+    DEFAULT_RESTART_MINUTES,
+    DEFAULT_RESTART_POWER_PCT,
+    HARDWARE,
+    build_cluster,
+)
+from solver import find_starts, solve_dynamic_program
 
 MARKET_ZONE = ZoneInfo("America/Los_Angeles")
 HORIZON = 24
@@ -50,9 +61,41 @@ DEFAULT_END = date(2026, 12, 1)
 DEFAULT_JOB_HOURS = (4, 6, 8, 12)
 DEFAULT_DATA_DIR = Path("data/caiso_day_ahead")
 DEFAULT_OUTPUT_DIR = Path("docs/backtest")
+CHART_JOB_HOURS = 6
+# Whole units closest to 256 GPUs.
+EXAMPLE_CLUSTERS = (("H100", 32), ("B200", 32), ("GB200_NVL72", 4), ("GB300_NVL72", 4))
 POLICIES = ("run_now", "one_block", "voltedge", "perfect_foresight")
 
 PriceFetcher = Callable[[str, datetime, datetime], dict[datetime, float]]
+
+
+@dataclass(frozen=True)
+class PowerAssumptions:
+    """Idle and restart behavior, as shares of training power."""
+
+    key: str
+    label: str
+    idle: float
+    restart: float
+    restart_minutes: float
+
+
+_IDLE = DEFAULT_IDLE_POWER_PCT / 100.0
+_RESTART = DEFAULT_RESTART_POWER_PCT / 100.0
+JOB_ENERGY_ONLY = PowerAssumptions("job_energy_only", "Job energy only: no idle power, free restarts", 0.0, 0.0, 0.0)
+DEFAULT_POWER = PowerAssumptions(
+    "default",
+    f"Default: idle {_IDLE:.0%}, {DEFAULT_RESTART_MINUTES:g} min restarts at {_RESTART:.0%}",
+    _IDLE, _RESTART, DEFAULT_RESTART_MINUTES,
+)
+SCENARIOS = (
+    JOB_ENERGY_ONLY,
+    PowerAssumptions("idle_only", f"Idle {_IDLE:.0%}, free restarts", _IDLE, 0.0, 0.0),
+    PowerAssumptions("short_restart", f"Idle {_IDLE:.0%}, 6.5 min restarts at {_RESTART:.0%}", _IDLE, _RESTART, 6.5),
+    DEFAULT_POWER,
+    PowerAssumptions("long_restart", f"Idle {_IDLE:.0%}, 31 min restarts at {_RESTART:.0%}", _IDLE, _RESTART, 31.0),
+    PowerAssumptions("worst_case", f"Worst case: idle {_IDLE:.0%}, 31 min restarts at 100%", _IDLE, 1.0, 31.0),
+)
 
 
 class BacktestDataError(RuntimeError):
@@ -170,17 +213,62 @@ def visible_prices(
     return window
 
 
-def one_block_mask(prices: Sequence[float], required_hours: int) -> list[int]:
-    """Cheapest unbroken block. Ties resolve to the earliest start."""
-    totals = [sum(prices[start : start + required_hours]) for start in range(len(prices) - required_hours + 1)]
-    best = min(range(len(totals)), key=lambda start: (totals[start], start))
-    return [1 if best <= hour < best + required_hours else 0 for hour in range(len(prices))]
+@dataclass(frozen=True)
+class Windows:
+    """Every submission: what the scheduler saw, and what prices turned out to be."""
+
+    local_times: list[datetime]
+    seen: np.ndarray
+    actual: np.ndarray
+
+
+def build_windows(
+    times: Sequence[datetime], prices: np.ndarray, publication_hour: int = PUBLICATION_HOUR
+) -> Windows:
+    """One window for every hour that has a day of history and a full day ahead."""
+    indexes = range(24, len(prices) - HORIZON + 1)
+    if not indexes:
+        raise BacktestDataError("The price history is too short for a single submission.")
+    return Windows(
+        local_times=[times[index].astimezone(MARKET_ZONE) for index in indexes],
+        seen=np.stack([visible_prices(times, prices, index, publication_hour) for index in indexes]),
+        actual=np.stack([prices[index : index + HORIZON] for index in indexes]),
+    )
+
+
+def _coefficients(prices: np.ndarray, power: PowerAssumptions) -> tuple[np.ndarray, np.ndarray]:
+    """Cost per MW of running each hour instead of idling, and of starting in it."""
+    # As in solver.py, restarts earn nothing when prices are negative.
+    before = np.maximum(np.concatenate([prices[:, :1], prices[:, :-1]], axis=1), 0.0)
+    start = (power.restart - power.idle) * power.restart_minutes / 60.0 * before
+    return (1.0 - power.idle) * prices, start
+
+
+def _starts(masks: np.ndarray) -> np.ndarray:
+    """Matrix version of ``solver.find_starts``."""
+    previous = np.concatenate([np.zeros_like(masks[:, :1]), masks[:, :-1]], axis=1)
+    return (masks == 1) & (previous == 0)
+
+
+def bill(masks: np.ndarray, prices: np.ndarray, power: PowerAssumptions) -> np.ndarray:
+    """Window cost in USD per MW of training load, including idle power and restarts."""
+    run, start = _coefficients(prices, power)
+    return power.idle * prices.sum(axis=1) + (masks * run).sum(axis=1) + (_starts(masks) * start).sum(axis=1)
+
+
+def one_block_masks(prices: np.ndarray, required_hours: int, power: PowerAssumptions) -> np.ndarray:
+    """Cheapest unbroken block in every window. Ties resolve to the earliest start."""
+    run, start = _coefficients(prices, power)
+    begins = range(prices.shape[1] - required_hours + 1)
+    totals = np.stack([run[:, b : b + required_hours].sum(axis=1) + start[:, b] for b in begins], axis=1)
+    best = totals.argmin(axis=1)[:, None]
+    hours = np.arange(prices.shape[1])[None, :]
+    return ((hours >= best) & (hours < best + required_hours)).astype(np.int8)
 
 
 def count_pauses(mask: Sequence[int]) -> int:
     """Number of times a started job stops and later resumes."""
-    starts = sum(1 for hour, flag in enumerate(mask) if flag and (hour == 0 or not mask[hour - 1]))
-    return max(starts - 1, 0)
+    return max(len(find_starts(mask)) - 1, 0)
 
 
 @dataclass(frozen=True)
@@ -193,34 +281,24 @@ class Replay:
     pauses: np.ndarray
 
 
-def replay(
-    times: Sequence[datetime], prices: np.ndarray, job_hours: int, publication_hour: int = PUBLICATION_HOUR
-) -> Replay:
-    """Submit one job at every hour that has a day of history and a full window ahead."""
+def replay(windows: Windows, job_hours: int, power: PowerAssumptions = DEFAULT_POWER) -> Replay:
+    """Submit one job in every window and bill each policy at the actual prices."""
     if not 1 <= job_hours <= HORIZON:
         raise ValueError(f"Job length must fall between 1 and {HORIZON} hours.")
-    costs: dict[str, list[float]] = {policy: [] for policy in POLICIES}
-    pauses, local_times = [], []
-    for index in range(24, len(prices) - HORIZON + 1):
-        actual = prices[index : index + HORIZON]
-        seen = visible_prices(times, prices, index, publication_hour).tolist()
-        masks = {
-            "run_now": build_baseline_mask(job_hours, HORIZON),
-            "one_block": one_block_mask(seen, job_hours),
-            "voltedge": solve_greedy(seen, job_hours, HORIZON),
-            "perfect_foresight": solve_greedy(actual.tolist(), job_hours, HORIZON),
-        }
-        for policy, mask in masks.items():
-            costs[policy].append(float(np.dot(mask, actual)))
-        pauses.append(count_pauses(masks["voltedge"]))
-        local_times.append(times[index].astimezone(MARKET_ZONE))
-    if not local_times:
-        raise BacktestDataError("The price history is too short for a single submission.")
+    seen, actual = windows.seen, windows.actual
+    run_now = np.zeros(actual.shape, dtype=np.int8)
+    run_now[:, :job_hours] = 1
+    masks = {
+        "run_now": run_now,
+        "one_block": one_block_masks(seen, job_hours, power),
+        "voltedge": solve_dynamic_program(*_coefficients(seen, power), job_hours, HORIZON),
+        "perfect_foresight": solve_dynamic_program(*_coefficients(actual, power), job_hours, HORIZON),
+    }
     return Replay(
         job_hours=job_hours,
-        local_times=local_times,
-        costs={policy: np.array(values) for policy, values in costs.items()},
-        pauses=np.array(pauses),
+        local_times=windows.local_times,
+        costs={policy: bill(mask, actual, power) for policy, mask in masks.items()},
+        pauses=np.maximum(_starts(masks["voltedge"]).sum(axis=1) - 1, 0),
     )
 
 
@@ -265,8 +343,6 @@ def summarize(replayed: Replay) -> dict:
     """Aggregate one job length into the numbers reported in the docs."""
     base = replayed.costs["run_now"]
     jobs = len(base)
-    extra = float((replayed.costs["one_block"] - replayed.costs["voltedge"]).sum())
-    total_pauses = int(replayed.pauses.sum())
     # Market-year labels follow the window, for example 2023-12 to 2024-11.
     first = replayed.local_times[0]
 
@@ -284,9 +360,8 @@ def summarize(replayed: Replay) -> dict:
         "jobs_costlier_than_run_now_pct": {
             p: round(100.0 * float((replayed.costs[p] > base + 1e-9).mean()), 2) for p in POLICIES[1:]
         },
-        "mean_pauses": round(total_pauses / jobs, 3),
-        # Above this cost per pause, free pausing loses to one unbroken block.
-        "break_even_usd_per_mw_per_pause": round(extra / total_pauses, 2) if total_pauses else None,
+        "mean_pauses": round(float(replayed.pauses.mean()), 3),
+        "mean_savings_usd_per_mw": round(float((base - replayed.costs["voltedge"]).mean()), 2),
         "by_year": _group(replayed, market_year),
         "by_month": _group(replayed, lambda moment: f"{moment:%Y-%m}"),
         "monthly_mean_cost_usd_per_mw": _monthly_costs(replayed),
@@ -299,8 +374,19 @@ def _pct(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.1f}%"
 
 
+def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
+    return [
+        "| " + " | ".join(header) + " |",
+        "|" + "---|" * len(header),
+        *("| " + " | ".join(row) + " |" for row in rows),
+        "",
+    ]
+
+
 def render_markdown(report: dict) -> str:
     """Render the result tables. Generated, so the docs never drift from the data."""
+    results = report["results"]
+    job = report["chart_job_hours"]
     lines = [
         "# Backtest results",
         "",
@@ -311,71 +397,91 @@ def render_markdown(report: dict) -> str:
         f"* Window: {report['start']} up to, but not including, {report['end']}.",
         f"* Price range: ${report['price_min']:,.2f} to ${report['price_max']:,.2f} per MWh, "
         f"mean ${report['price_mean']:,.2f}. {report['negative_hours_pct']:.1f}% of hours were below zero.",
+        f"* Power assumptions, unless stated otherwise: {DEFAULT_POWER.label}.",
+        "* Costs and savings cover the whole 24-hour window, including idle power.",
         "",
         "## Savings against starting immediately",
         "",
-        "| Job length | Jobs | One block | VoltEdge | Perfect foresight | VoltEdge cost more than starting now |",
-        "|---|---|---|---|---|---|",
     ]
-    for item in report["results"]:
-        saved = item["savings_pct"]
-        lines.append(
-            f"| {item['job_hours']} h | {item['jobs']:,} | {_pct(saved['one_block'])} | {_pct(saved['voltedge'])} "
-            f"| {_pct(saved['perfect_foresight'])} | {_pct(item['jobs_costlier_than_run_now_pct']['voltedge'])} of jobs |"
-        )
+    lines += _table(
+        ["Job length", "Jobs", "One block", "VoltEdge", "Perfect foresight", "VoltEdge, workday jobs",
+         "VoltEdge cost more than starting now"],
+        [
+            [f"{r['job_hours']} h", f"{r['jobs']:,}", *(_pct(r["savings_pct"][p]) for p in POLICIES[1:]),
+             _pct(r["workday"]["voltedge"]), f"{_pct(r['jobs_costlier_than_run_now_pct']['voltedge'])} of jobs"]
+            for r in results
+        ],
+    )
     lines += [
+        "Workday jobs are submitted Monday to Friday from 09:00 to 16:59 Pacific.",
         "",
-        "## Savings depend on when the job is submitted",
+        "## How the power assumptions change the result",
         "",
-        "The table above weights every hour of the day equally. This one shows VoltEdge for jobs "
-        "submitted Monday to Friday from 09:00 to 16:59 Pacific, and for selected hours on any day.",
+        f"A {job}-hour job. Percentages are shares of training power. The first row counts only the "
+        "energy of the running job, which is how many simple estimates work.",
         "",
-        "| Job length | Workday | 06:00 | 09:00 | 12:00 | 18:00 | 00:00 |",
-        "|---|---|---|---|---|---|---|",
     ]
-    for item in report["results"]:
-        by_hour = item["by_submission_hour"]
-        cells = " | ".join(_pct(by_hour[hour]["voltedge"]) for hour in ("06", "09", "12", "18", "00"))
-        lines.append(f"| {item['job_hours']} h | {_pct(item['workday']['voltedge'])} | {cells} |")
+    lines += _table(
+        ["Assumption", "One block", "VoltEdge", "VoltEdge, workday jobs", "Saved per job per MW", "Pauses per job"],
+        [
+            [item["label"], _pct(item["savings_pct"]["one_block"]), _pct(item["savings_pct"]["voltedge"]),
+             _pct(item["workday_savings_pct"]), f"${item['mean_savings_usd_per_mw']:,.2f}", f"{item['mean_pauses']:.2f}"]
+            for item in report["scenarios"]
+        ],
+    )
     lines += [
+        "## Scaled to real clusters",
         "",
-        "## Cost and pauses",
+        f"Average for a {job}-hour job at the default assumptions. Dollars scale linearly with load, so "
+        "percentages are the same for every row. The rows do not deliver the same amount of computing.",
         "",
-        "Costs are average USD per job for each MW of load. The last column is the cost per "
-        "pause at which free pausing stops beating one unbroken block, on average.",
-        "",
-        "| Job length | Start now | One block | VoltEdge | Pauses per job | Break-even cost per pause |",
-        "|---|---|---|---|---|---|",
     ]
-    for item in report["results"]:
-        cost = item["mean_cost_usd_per_mw"]
-        limit = item["break_even_usd_per_mw_per_pause"]
-        lines.append(
-            f"| {item['job_hours']} h | ${cost['run_now']:,.2f} | ${cost['one_block']:,.2f} | ${cost['voltedge']:,.2f} "
-            f"| {item['mean_pauses']:.2f} | {'n/a' if limit is None else f'${limit:,.2f} per MW'} |"
-        )
+    lines += _table(
+        ["Cluster", "GPUs", "IT load", "PUE", "Meter load", "Window cost, start now", "Window cost, VoltEdge",
+         "Saved per job"],
+        [
+            [item["cluster"], f"{item['gpu_count']}", f"{item['it_kw']:,.1f} kW", f"{item['pue']:.2f}",
+             f"{item['meter_kw']:,.1f} kW", f"${item['run_now_usd']:,.2f}", f"${item['voltedge_usd']:,.2f}",
+             f"${item['saved_usd']:,.2f}"]
+            for item in report["clusters"]
+        ],
+    )
+    hours = ("06", "09", "12", "18", "00")
+    lines += ["## Savings depend on when the job is submitted", "", "VoltEdge, any day of the week.", ""]
+    lines += _table(
+        ["Job length", *(f"{hour}:00" for hour in hours)],
+        [[f"{r['job_hours']} h", *(_pct(r["by_submission_hour"][hour]["voltedge"]) for hour in hours)] for r in results],
+    )
+    lines += ["## Average window cost per MW", ""]
+    lines += _table(
+        ["Job length", "Start now", "One block", "VoltEdge", "Pauses per job"],
+        [
+            [f"{r['job_hours']} h", *(f"${r['mean_cost_usd_per_mw'][p]:,.2f}" for p in POLICIES[:3]),
+             f"{r['mean_pauses']:.2f}"]
+            for r in results
+        ],
+    )
     lines += [
-        "",
         "## If CAISO publishes late",
         "",
         f"The main results assume prices arrive by {PUBLICATION_HOUR}:00 Pacific. This stress test delays "
         f"every day to {LATE_PUBLICATION_HOUR}:00.",
         "",
-        "| Job length | VoltEdge, on time | VoltEdge, always late |",
-        "|---|---|---|",
     ]
-    for item in report["results"]:
-        lines.append(
-            f"| {item['job_hours']} h | {_pct(item['savings_pct']['voltedge'])} "
-            f"| {_pct(item['late_publication_savings_pct'])} |"
-        )
-    lines += ["", "## VoltEdge savings by year", ""]
-    years = list(report["results"][0]["by_year"])
-    lines += ["| Job length | " + " | ".join(years) + " |", "|---" * (len(years) + 1) + "|"]
-    for item in report["results"]:
-        cells = " | ".join(_pct(item["by_year"][year]["voltedge"]) for year in years)
-        lines.append(f"| {item['job_hours']} h | {cells} |")
-    return "\n".join(lines) + "\n"
+    lines += _table(
+        ["Job length", "VoltEdge, on time", "VoltEdge, always late"],
+        [
+            [f"{r['job_hours']} h", _pct(r["savings_pct"]["voltedge"]), _pct(r["late_publication_savings_pct"])]
+            for r in results
+        ],
+    )
+    years = list(results[0]["by_year"])
+    lines += ["## VoltEdge savings by year", ""]
+    lines += _table(
+        ["Job length", *years],
+        [[f"{r['job_hours']} h", *(_pct(r["by_year"][year]["voltedge"]) for year in years)] for r in results],
+    )
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def draw_monthly_chart(result: dict, path: Path) -> None:
@@ -398,9 +504,9 @@ def draw_monthly_chart(result: dict, path: Path) -> None:
     ticks = range(0, len(months), 3)
     axis.set_xticks(list(ticks), [datetime.strptime(months[i], "%Y-%m").strftime("%b\n%Y") for i in ticks])
     axis.axhline(0, color="#8a8984", lw=1)
-    axis.set_ylabel("Average cost per job (USD per MW)", color="#666666")
+    axis.set_ylabel("Average window cost (USD per MW)", color="#666666")
     axis.set_title(
-        f"Wholesale electricity cost of a {result['job_hours']}-hour job, CAISO day-ahead prices",
+        f"Wholesale electricity cost of a {result['job_hours']}-hour job and idle power over 24 hours",
         loc="left", color="#191919", fontsize=12, pad=34,
     )
     axis.grid(axis="y", color="#efefef", lw=0.8)
@@ -416,12 +522,48 @@ def draw_monthly_chart(result: dict, path: Path) -> None:
 def build_report(
     times: Sequence[datetime], prices: np.ndarray, job_hours: Sequence[int], start: date, end: date, node: str
 ) -> dict:
+    windows = build_windows(times, prices)
+    late_windows = build_windows(times, prices, LATE_PUBLICATION_HOUR)
     results = []
     for hours in job_hours:
-        item = summarize(replay(times, prices, hours))
-        late = replay(times, prices, hours, LATE_PUBLICATION_HOUR)
+        item = summarize(replay(windows, hours))
+        late = replay(late_windows, hours)
         item["late_publication_savings_pct"] = savings_pct(late.costs["run_now"], late.costs["voltedge"])
         results.append(item)
+
+    chart_job = CHART_JOB_HOURS if CHART_JOB_HOURS in job_hours else job_hours[0]
+    chart_result = next(item for item in results if item["job_hours"] == chart_job)
+    scenarios = []
+    for power in SCENARIOS:
+        item = summarize(replay(windows, chart_job, power))
+        scenarios.append(
+            {
+                "key": power.key,
+                "label": power.label,
+                "savings_pct": item["savings_pct"],
+                "workday_savings_pct": item["workday"]["voltedge"],
+                "mean_savings_usd_per_mw": item["mean_savings_usd_per_mw"],
+                "mean_pauses": item["mean_pauses"],
+            }
+        )
+
+    clusters = []
+    per_mw = chart_result["mean_cost_usd_per_mw"]
+    for code, units in EXAMPLE_CLUSTERS:
+        cluster = build_cluster(code, units)
+        megawatts = cluster.meter_kw / 1000.0
+        clusters.append(
+            {
+                "cluster": f"{units} {HARDWARE[code].unit}s, {cluster.name}",
+                "gpu_count": cluster.gpu_count,
+                "it_kw": round(cluster.it_kw, 1),
+                "pue": cluster.pue,
+                "meter_kw": round(cluster.meter_kw, 2),
+                "run_now_usd": round(per_mw["run_now"] * megawatts, 2),
+                "voltedge_usd": round(per_mw["voltedge"] * megawatts, 2),
+                "saved_usd": round(chart_result["mean_savings_usd_per_mw"] * megawatts, 2),
+            }
+        )
     return {
         "node": node,
         "start": start.isoformat(),
@@ -431,7 +573,10 @@ def build_report(
         "price_min": round(float(prices.min()), 2),
         "price_max": round(float(prices.max()), 2),
         "negative_hours_pct": round(100.0 * float((prices < 0).mean()), 2),
+        "chart_job_hours": chart_job,
         "results": results,
+        "scenarios": scenarios,
+        "clusters": clusters,
     }
 
 
@@ -455,7 +600,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     (args.output_dir / "summary.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     markdown = render_markdown(report)
     (args.output_dir / "results.md").write_text(markdown, encoding="utf-8")
-    chart_job = next((item for item in report["results"] if item["job_hours"] == 6), report["results"][0])
+    chart_job = next(item for item in report["results"] if item["job_hours"] == report["chart_job_hours"])
     draw_monthly_chart(chart_job, args.output_dir / "monthly_cost.png")
     print(markdown)
 

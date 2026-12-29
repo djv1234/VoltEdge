@@ -14,7 +14,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from database import DatabaseError, get_database
 from grid_client import (
@@ -25,6 +25,17 @@ from grid_client import (
     UnknownRegionError,
     build_grid_client,
     classify_stress,
+)
+from hardware import (
+    DEFAULT_HARDWARE,
+    DEFAULT_IDLE_POWER_PCT,
+    DEFAULT_RESTART_MINUTES,
+    DEFAULT_RESTART_POWER_PCT,
+    DEFAULT_UNITS,
+    HARDWARE,
+    HardwareError,
+    build_cluster,
+    custom_cluster,
 )
 from solver import InfeasibleScheduleError, ScheduleInputError, optimize_schedule
 
@@ -95,7 +106,19 @@ class GridMetricsResponse(BaseModel):
 
 class OptimizeRequest(BaseModel):
     required_hours: int = Field(..., ge=1, description="Exact compute hours the job needs.")
-    power_kw: float = Field(..., gt=0, le=1_000_000, description="GPU cluster power draw in kW.")
+    hardware: str | None = Field(None, description=f"Hardware profile code. Defaults to {DEFAULT_HARDWARE}.")
+    units: int | None = Field(None, ge=1, le=10_000, description=f"Nodes or racks. Defaults to {DEFAULT_UNITS}.")
+    pue: float | None = Field(None, ge=1, le=3, description="Facility overhead. Defaults to the profile's value.")
+    power_kw: float | None = Field(
+        None, gt=0, le=10_000_000, description="Load at the meter in kW. Replaces hardware, units, and pue."
+    )
+    idle_power_pct: float = Field(
+        DEFAULT_IDLE_POWER_PCT, ge=0, le=100, description="Load while paused, as a share of training power."
+    )
+    restart_minutes: float = Field(DEFAULT_RESTART_MINUTES, ge=0, le=60, description="Length of one start.")
+    restart_power_pct: float = Field(
+        DEFAULT_RESTART_POWER_PCT, ge=0, le=100, description="Load during a start, as a share of training power."
+    )
     region: str = Field(DEFAULT_REGION, description="Grid region code.")
     deadline_hours: int = Field(
         HORIZON_HOURS, ge=1, le=HORIZON_HOURS, description="Hours from now by which the job must finish."
@@ -104,6 +127,36 @@ class OptimizeRequest(BaseModel):
         0.0, ge=0, le=10_000, description="Optional internal carbon price added to the objective."
     )
     persist: bool = Field(True, description="Store the schedule in the database.")
+
+    @model_validator(mode="after")
+    def _one_way_to_describe_power(self) -> OptimizeRequest:
+        if self.power_kw is not None and any(v is not None for v in (self.hardware, self.units, self.pue)):
+            raise ValueError("Send either power_kw or hardware, units, and pue, not both.")
+        return self
+
+
+class HardwareInfo(BaseModel):
+    code: str
+    name: str
+    unit: str
+    gpus_per_unit: int
+    it_kw_per_unit: float
+    default_pue: float
+
+
+class ClusterInfo(BaseModel):
+    hardware: str | None
+    name: str
+    units: int | None
+    gpu_count: int | None
+    it_kw: float | None
+    pue: float | None
+    meter_kw: float
+    idle_kw: float
+    restart_kw: float
+    idle_power_pct: float
+    restart_power_pct: float
+    restart_minutes: float
 
 
 class ScheduleHour(BaseModel):
@@ -122,6 +175,7 @@ class ScheduleHour(BaseModel):
 
 class ScheduleMetrics(BaseModel):
     energy_kwh: float
+    baseline_energy_kwh: float
     optimized_cost_usd: float
     baseline_cost_usd: float
     cost_savings_usd: float
@@ -132,6 +186,12 @@ class ScheduleMetrics(BaseModel):
     optimized_stressed_hours: int
     baseline_stressed_hours: int
     stressed_hours_avoided: int
+    optimized_starts: int
+    baseline_starts: int
+    optimized_idle_cost_usd: float
+    baseline_idle_cost_usd: float
+    optimized_restart_cost_usd: float
+    baseline_restart_cost_usd: float
 
 
 class OptimizeResponse(BaseModel):
@@ -147,6 +207,7 @@ class OptimizeResponse(BaseModel):
     required_hours: int
     deadline_hours: int
     power_kw: float
+    cluster: ClusterInfo
     carbon_price_usd_per_tonne: float
     execution_mask: list[int]
     baseline_mask: list[int]
@@ -230,6 +291,12 @@ def list_regions() -> list[RegionInfo]:
     ]
 
 
+@app.get("/hardware", response_model=list[HardwareInfo])
+def list_hardware() -> list[HardwareInfo]:
+    """Return the hardware profiles that ``/schedule/optimize`` accepts."""
+    return [HardwareInfo(**vars(profile)) for profile in HARDWARE.values()]
+
+
 @app.get("/grid/metrics", response_model=GridMetricsResponse)
 def grid_metrics(
     region: str = Query(DEFAULT_REGION, description="Grid region code."),
@@ -275,6 +342,19 @@ def grid_metrics(
 @app.post("/schedule/optimize", response_model=OptimizeResponse)
 def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
     """Return the binary execution mask that minimizes the cost of the training job."""
+    try:
+        if request.power_kw is not None:
+            cluster = custom_cluster(request.power_kw)
+        else:
+            cluster = build_cluster(
+                request.hardware if request.hardware is not None else DEFAULT_HARDWARE,
+                request.units if request.units is not None else DEFAULT_UNITS,
+                request.pue,
+            )
+    except HardwareError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    idle_kw = cluster.meter_kw * request.idle_power_pct / 100.0
+    restart_kw = cluster.meter_kw * request.restart_power_pct / 100.0
     forecast = _load_forecast(request.region)
 
     try:
@@ -282,9 +362,12 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
             prices=forecast.prices,
             carbon=forecast.carbon,
             required_hours=request.required_hours,
-            power_kw=request.power_kw,
+            power_kw=cluster.meter_kw,
             deadline_hours=request.deadline_hours,
             carbon_price_usd_per_tonne=request.carbon_price_usd_per_tonne,
+            idle_kw=idle_kw,
+            restart_kw=restart_kw,
+            restart_minutes=request.restart_minutes,
         )
     except (InfeasibleScheduleError, ScheduleInputError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -298,6 +381,7 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
 
     metrics = ScheduleMetrics(
         energy_kwh=round(result.optimized.energy_kwh, 3),
+        baseline_energy_kwh=round(result.baseline.energy_kwh, 3),
         optimized_cost_usd=round(result.optimized.cost_usd, 2),
         baseline_cost_usd=round(result.baseline.cost_usd, 2),
         cost_savings_usd=round(result.cost_savings_usd, 2),
@@ -308,6 +392,12 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
         optimized_stressed_hours=optimized_stressed,
         baseline_stressed_hours=baseline_stressed,
         stressed_hours_avoided=baseline_stressed - optimized_stressed,
+        optimized_starts=result.optimized.starts,
+        baseline_starts=result.baseline.starts,
+        optimized_idle_cost_usd=round(result.optimized.idle_cost_usd, 2),
+        baseline_idle_cost_usd=round(result.baseline.idle_cost_usd, 2),
+        optimized_restart_cost_usd=round(result.optimized.restart_cost_usd, 2),
+        baseline_restart_cost_usd=round(result.baseline.restart_cost_usd, 2),
     )
 
     horizon_start = forecast.points[0].timestamp
@@ -321,7 +411,14 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
                     "horizon_start": horizon_start.isoformat(),
                     "required_hours": request.required_hours,
                     "deadline_hours": request.deadline_hours,
-                    "power_kw": request.power_kw,
+                    "power_kw": cluster.meter_kw,
+                    "hardware": cluster.hardware,
+                    "gpu_count": cluster.gpu_count,
+                    "pue": cluster.pue,
+                    "idle_power_pct": request.idle_power_pct,
+                    "restart_power_pct": request.restart_power_pct,
+                    "restart_minutes": request.restart_minutes,
+                    "optimized_starts": result.optimized.starts,
                     "carbon_price_usd_per_tonne": request.carbon_price_usd_per_tonne,
                     "execution_mask": result.mask,
                     "baseline_mask": result.baseline_mask,
@@ -367,7 +464,15 @@ def schedule_optimize(request: OptimizeRequest) -> OptimizeResponse:
         horizon_start=horizon_start,
         required_hours=request.required_hours,
         deadline_hours=request.deadline_hours,
-        power_kw=request.power_kw,
+        power_kw=cluster.meter_kw,
+        cluster=ClusterInfo(
+            **vars(cluster),
+            idle_kw=idle_kw,
+            restart_kw=restart_kw,
+            idle_power_pct=request.idle_power_pct,
+            restart_power_pct=request.restart_power_pct,
+            restart_minutes=request.restart_minutes,
+        ),
         carbon_price_usd_per_tonne=request.carbon_price_usd_per_tonne,
         execution_mask=result.mask,
         baseline_mask=result.baseline_mask,

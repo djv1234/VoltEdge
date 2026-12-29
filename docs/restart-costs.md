@@ -1,8 +1,7 @@
 # Restart cost evidence
 
 VoltEdge needs a cost for pausing and resuming a training job. This page records what
-published sources support. It feeds the next feature and changes nothing in the
-current backtest.
+published sources support and which defaults the scheduler uses.
 
 **No published source was found that measures restart costs at a California data
 center.** The figures below come from other clusters. Any default built on them is an
@@ -49,30 +48,31 @@ an exact table value, but it measures an idle server.
 fine-tuning on at most 64 GPUs and exclude cooling, storage, and network equipment. No
 source was found that measures the power of a large training job while it restarts.
 
-By the project's rule, the default is therefore **full power, labeled as an adjustable
-worst case**. A setting of 33% represents the top of the measured range.
+## Does it scale with the number of GPUs?
 
-## Proposed range for the next feature
+* **Power does, linearly.** The NLR study measured linear scaling from 2 to 16 nodes, so
+  VoltEdge applies one share of training power to any cluster size. Going beyond 64 GPUs is
+  an extrapolation.
+* **Time does not.** Sorted by size, the times above are 17 minutes (128 GPUs), 31 (504),
+  6.5 (8,192), and 4.6 (11,520). BootSeer reports that jobs with more than 100 GPUs in one
+  production cluster typically take 6 to 7 minutes to start, and that some take 15 or more.
+  Checkpoint size and storage speed explain more than GPU count does.
 
-The durations come directly from the table at the top of this page. Using them as low,
-middle, and high cases is a proposal for review, not a published finding.
+## Defaults
 
-| Case | Time lost per pause | Basis |
+| Setting | Default | Basis |
 |---|---|---|
-| Low | 6.5 min | TrainMover: 6.47 min, 8,192 GPUs |
-| Middle | 17 min | FFTrainer: about 1,000 s, 128 GPUs. BootSeer's 16 min supports it |
-| High | 31 min | Lablup: median of 20 sessions, 504 GPUs |
+| Restart power | 33% of training power | Top of the range measured in the NLR study |
+| Restart time | 17 min | Middle case below |
+| Idle power | 23% of training power | H100 node study |
 
-As a scale check, at the backtest's mean price of $31.86 per MWh, one restart costs:
-
-| Case | Full power (default) | 33% power (measured) |
+| Case | Time per restart | Basis |
 |---|---|---|
-| Low | $3.45 per MW | $1.14 per MW |
-| Middle | $9.03 per MW | $2.98 per MW |
-| High | $16.46 per MW | $5.43 per MW |
+| Low | 6.5 min | TrainMover: 6.47 min. BootSeer's typical 6 to 7 min supports it |
+| Middle | 17 min | FFTrainer: about 1,000 s. BootSeer's 16 min supports it |
+| High | 31 min | Lablup: median of 20 sessions |
 
-The backtest's break-even for a 6-hour job is $10.58 per MW per pause. Whether pausing
-pays can therefore depend on both assumptions, so results should show the whole range.
-
-The value of idle GPUs is a separate setting, because it depends on the owner's hardware
-costs.
+Using these as low, middle, and high cases is a project choice, not a published finding.
+The [backtest results](backtest/results.md) show all three, plus a worst case of 31 minutes
+at full power. Saving a checkpoint took at most 32 seconds in the Lablup study and is not
+modeled separately.

@@ -50,6 +50,13 @@ SCHEDULE_COLUMNS: tuple[str, ...] = (
     "required_hours",
     "deadline_hours",
     "power_kw",
+    "hardware",
+    "gpu_count",
+    "pue",
+    "idle_power_pct",
+    "restart_power_pct",
+    "restart_minutes",
+    "optimized_starts",
     "carbon_price_usd_per_tonne",
     "execution_mask",
     "baseline_mask",
@@ -61,6 +68,25 @@ SCHEDULE_COLUMNS: tuple[str, ...] = (
     "solver_status",
     "data_source",
 )
+
+
+# Columns added after the first release, with the SQLite type used to add them.
+# Older rows assumed no idle or restart cost, so zero describes them correctly.
+ADDED_COLUMNS: dict[str, dict[str, str]] = {
+    GRID_LOGS_TABLE: {
+        "price_estimated": "INTEGER NOT NULL DEFAULT 0",
+        "carbon_estimated": "INTEGER NOT NULL DEFAULT 0",
+    },
+    SCHEDULES_TABLE: {
+        "hardware": "TEXT",
+        "gpu_count": "INTEGER",
+        "pue": "REAL",
+        "idle_power_pct": "REAL NOT NULL DEFAULT 0",
+        "restart_power_pct": "REAL NOT NULL DEFAULT 0",
+        "restart_minutes": "REAL NOT NULL DEFAULT 0",
+        "optimized_starts": "INTEGER",
+    },
+}
 
 
 class DatabaseError(RuntimeError):
@@ -230,16 +256,12 @@ class SQLiteDatabase(Database):
                 );
                 """
             )
-            # Databases created before the estimate flags existed need the columns added.
-            existing = {
-                row["name"]
-                for row in self._connection.execute(f"PRAGMA table_info({GRID_LOGS_TABLE})").fetchall()
-            }
-            for column in ("price_estimated", "carbon_estimated"):
-                if column not in existing:
-                    self._connection.execute(
-                        f"ALTER TABLE {GRID_LOGS_TABLE} ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0"
-                    )
+            for table, columns in ADDED_COLUMNS.items():
+                records = self._connection.execute(f"PRAGMA table_info({table})").fetchall()
+                existing = {record["name"] for record in records}
+                for column, definition in columns.items():
+                    if column not in existing:
+                        self._connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
             self._connection.commit()
 
     @staticmethod
@@ -305,33 +327,13 @@ class SQLiteDatabase(Database):
 
     def insert_schedule(self, row: dict[str, Any]) -> dict[str, Any]:
         clean = _project(row, SCHEDULE_COLUMNS)
-        created_at = self._now()
-        values = (
-            created_at,
-            clean["region"],
-            clean["horizon_start"],
-            int(clean["required_hours"]),
-            int(clean["deadline_hours"]),
-            float(clean["power_kw"]),
-            float(clean["carbon_price_usd_per_tonne"]),
-            json.dumps(list(clean["execution_mask"])),
-            json.dumps(list(clean["baseline_mask"])),
-            float(clean["optimized_cost_usd"]),
-            float(clean["baseline_cost_usd"]),
-            float(clean["cost_savings_pct"]),
-            float(clean["carbon_avoided_kg"]),
-            int(clean["stressed_hours_avoided"]),
-            clean["solver_status"],
-            clean["data_source"],
+        for column in ("execution_mask", "baseline_mask"):
+            clean[column] = json.dumps(list(clean[column]))
+        names = ("created_at", *SCHEDULE_COLUMNS)
+        values = (self._now(), *(clean[column] for column in SCHEDULE_COLUMNS))
+        statement = (
+            f"INSERT INTO {SCHEDULES_TABLE} ({', '.join(names)}) VALUES ({', '.join('?' for _ in names)})"
         )
-        statement = f"""
-            INSERT INTO {SCHEDULES_TABLE}
-                (created_at, region, horizon_start, required_hours, deadline_hours, power_kw,
-                 carbon_price_usd_per_tonne, execution_mask, baseline_mask, optimized_cost_usd,
-                 baseline_cost_usd, cost_savings_pct, carbon_avoided_kg, stressed_hours_avoided,
-                 solver_status, data_source)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """
         try:
             with self._lock:
                 cursor = self._connection.execute(statement, values)

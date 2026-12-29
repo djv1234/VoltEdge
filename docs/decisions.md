@@ -56,21 +56,34 @@ said. "Technical rationale" is technical context added during implementation.
 * Technical rationale: the backtest gives every later feature a baseline to be measured
   against.
 
-### 10. Fix the California simulation before adding features
+### 8. Fix the California simulation before adding features
 
 * Decision: correct the simulated price shape first.
 * Reason given: the owner approved this recommendation.
 * Technical rationale: the simulation is the first thing a visitor sees, and it placed
   the cheapest hours overnight. The backtest showed they are around midday.
 
-### 11. Default to full power during a restart unless a definitive source exists
+### 9. Model real GPU platforms at the meter
 
-* Decision: research the power draw first. Without a definitive source, use full power
-  as a labeled, adjustable worst case.
-* Reason given: the setting should rest on a source where one exists.
-* Outcome: small-scale measurements show 12% to 33% of training power, but none covers a
-  large cluster, so full power stays the default. See
-  [Restart cost evidence](restart-costs.md).
+* Decision: offer H100/H200, B200, GB200 NVL72, and GB300 NVL72 profiles, and multiply IT
+  power by PUE.
+* Reason given: to make the project more realistic.
+* Technical rationale: a scheduler buys power at the meter, which includes cooling. See
+  [hardware and power scaling](hardware.md).
+
+### 10. Charge for idle power and make it a setting
+
+* Decision: paused servers draw 23% of training power by default.
+* Reason given: a study measured this idle draw, so the costs must include it.
+* Technical rationale: ignoring it more than doubled the reported percentage savings.
+
+### 11. Scale restart power from the NLR study
+
+* Decision: apply the NLR measurements to the project's cluster size. This replaced an
+  earlier plan to default to full power, which remains available as a worst case.
+* Reason given: results should scale with the number of GPUs.
+* Technical rationale: the study found that power scales linearly with nodes. Restart time
+  does not, so it is a separate setting.
 
 ## Implementation choices, open to review
 
@@ -84,6 +97,9 @@ said. "Technical rationale" is technical context added during implementation.
 | One submission at every hour | Avoids picking favorable start times | Weighting by real submission times, if data becomes available |
 | Savings on the total bill | Per-job percentages break down when prices are near zero | None |
 | Report workday submissions separately | Equal weighting includes night submissions, which save more than daytime ones | One headline number, which would mislead |
+| Bill the whole 24-hour window | Idle power is drawn before and after the job too | Billing only until the job ends |
+| Restart energy never earns money at negative prices | Otherwise the solver restarts jobs just to burn paid-for energy | Billing it at the negative price |
+| Restart in the paused hour before resuming | Takes no productive time, because restarts are shorter than an hour | Adding lost time to the job |
 | "One block" comparison | Shows what remains if a job cannot pause | None |
 | Job lengths of 4, 6, 8, and 12 hours | Covers short jobs up to half of the window | `--job-hours` |
 | Fit the CAISO simulation to averages by hour | Gives a realistic daily shape without republishing market data. A test checks the fit | Replaying real days, which would need the price files |
