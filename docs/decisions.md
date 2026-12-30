@@ -59,7 +59,7 @@ said. "Technical rationale" is technical context added during implementation.
 ### 8. Model real GPU platforms at the meter
 
 * Decision: offer H100/H200, B200, GB200 NVL72, and GB300 NVL72 profiles, and multiply IT
-  power by PUE (Power Utilization Efficiency).
+  power by PUE (Power Usage Effectiveness).
 * Reason given: to make the project more realistic with modern hardware capabilities.
 * Technical rationale: a scheduler buys power at the meter, which includes cooling. See
   [hardware and power scaling](hardware.md).
@@ -67,7 +67,7 @@ said. "Technical rationale" is technical context added during implementation.
 ### 9. Charge for idle power and make it a setting
 
 * Decision: paused servers draw 23% of training power by default.
-* Reason given: a study (Data Center Energy Usage Report) measured this idle draw, so the costs must include it.
+* Reason given: a study (Empirical Measurements of AI Training Power Demand on a GPU-Accelerated Node) measured this idle draw, so the costs must include it.
 * Technical rationale: ignoring it more than doubled the reported percentage savings, making the savings misleading.
 
 ### 10. Scale restart power from the NLR study
